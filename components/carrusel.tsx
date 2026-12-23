@@ -48,7 +48,7 @@ export function Carrusel({ children, intervalo = 5000, etiqueta, className = "" 
       onPointerLeave={(e) => e.pointerType === "mouse" && setHover(false)}
     >
       <div
-        className="grid touch-pan-y [--paso:86%] sm:[--paso:92%] md:[--paso:104%]"
+        className="grid touch-pan-y [--paso:96%] sm:[--paso:98%] md:[--paso:104%]"
         onPointerDown={(e) => (inicioX.current = e.clientX)}
         onPointerUp={(e) => {
           if (inicioX.current === null) return;

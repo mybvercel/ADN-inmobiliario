@@ -185,22 +185,25 @@ export default async function Home() {
                       <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-turq/85 via-sky/30 to-transparent mix-blend-multiply" />
                     </div>
                   </div>
-                  <h3 className="font-display mt-7 text-[1.6rem]">{s.nombre}</h3>
-                  <p className="mt-1 text-[15px] font-semibold text-sky-deep">{s.rol}</p>
-                  <p className="mt-4 text-[14px] leading-relaxed">{s.postura}</p>
-                  <ul className="mt-4 space-y-1.5 text-[13px] text-muted">
-                    {s.credenciales.map((c) => (
-                      <li key={c} className="flex gap-2">
-                        <span aria-hidden className="mt-[0.5em] h-1.5 w-1.5 shrink-0 rounded-full bg-turq" />
-                        {c}
-                      </li>
-                    ))}
-                  </ul>
-                  {s.whatsapp && (
-                    <TrackedA ubicacion={`equipo_${s.id}`} href={waLink(msgSocio(s.nombre), s.whatsapp)} target="_blank" rel="noopener" className="link-u mt-5 inline-block text-[15px] font-semibold">
-                      Escribirle a {s.nombre.split(" ")[0]} ⟶
-                    </TrackedA>
-                  )}
+                  {/* En celular los socios de los costados muestran solo la foto: sus textos se pegaban con el del centro. */}
+                  <div className="transition-opacity duration-200 group-data-[activo=true]/c:delay-200 group-data-[activo=true]/c:duration-500 max-md:group-data-[activo=false]/c:opacity-0">
+                    <h3 className="font-display mt-7 text-[1.6rem]">{s.nombre}</h3>
+                    <p className="mt-1 text-[15px] font-semibold text-sky-deep">{s.rol}</p>
+                    <p className="mt-4 text-[14px] leading-relaxed">{s.postura}</p>
+                    <ul className="mt-4 space-y-1.5 text-[13px] text-muted">
+                      {s.credenciales.map((c) => (
+                        <li key={c} className="flex gap-2">
+                          <span aria-hidden className="mt-[0.5em] h-1.5 w-1.5 shrink-0 rounded-full bg-turq" />
+                          {c}
+                        </li>
+                      ))}
+                    </ul>
+                    {s.whatsapp && (
+                      <TrackedA ubicacion={`equipo_${s.id}`} href={waLink(msgSocio(s.nombre), s.whatsapp)} target="_blank" rel="noopener" className="link-u mt-5 inline-block text-[15px] font-semibold">
+                        Escribirle a {s.nombre.split(" ")[0]} ⟶
+                      </TrackedA>
+                    )}
+                  </div>
                 </article>
               ))}
             </Carrusel>

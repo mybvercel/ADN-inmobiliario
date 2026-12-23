@@ -188,25 +188,26 @@ export function HeroAdn({ titulo, socios, botones }: { titulo: ReactNode; socios
       const chico = w < 768;
       ladeo = chico ? -0.14 : -0.075;
       cy = esp.offsetTop + esp.offsetHeight / 2;
-      tam = chico ? 25 : Math.min(46, w * 0.03);
+      tam = chico ? 21 : Math.min(46, w * 0.03);
       const sube = Math.abs(Math.sin(ladeo)) * w * 0.42;
-      amp = Math.max(54, Math.min(esp.offsetHeight / 2 - tam * 0.45 - sube * 0.85, chico ? 112 : 150));
-      k = (Math.PI * 2) / (chico ? Math.max(330, amp * 3.9) : amp * 5.2);
+      amp = Math.max(chico ? 46 : 54, Math.min(esp.offsetHeight / 2 - tam * 0.45 - sube * 0.85, chico ? 86 : 150));
+      k = (Math.PI * 2) / (chico ? Math.max(270, amp * 3.9) : amp * 5.2);
       comp = Math.hypot(1, amp * k);
       largo = w * 1.14;
       armar(primera);
       if (quieto || !primera) pintar();
     };
 
+    // Solo con mouse: en el celular el dedo que baja la página no tiene que desarmar la hélice.
     const alMover = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
       const r = cv.getBoundingClientRect();
       puntero.x = e.clientX - r.left; puntero.y = e.clientY - r.top;
       puntero.activo = true;
     };
     const alTocar = (e: PointerEvent) => {
-      if ((e.target as HTMLElement).closest("a,button")) return;
+      if (e.pointerType !== "mouse" || (e.target as HTMLElement).closest("a,button")) return;
       alMover(e);
-      if (e.pointerType !== "mouse") puntero.activo = false;
       const cos = Math.cos(ladeo), sen = Math.sin(ladeo);
       const lx = cos * (puntero.x - w / 2) + sen * (puntero.y - cy);
       for (const l of letras) {
