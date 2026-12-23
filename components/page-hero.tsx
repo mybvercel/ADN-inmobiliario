@@ -26,10 +26,11 @@ export function Pill({ children, className = "" }: { children: ReactNode; classN
 /**
  * Estilo para .fit-title: tamaño de letra para que el renglón más largo entre justo en su columna.
  * chars: caracteres del renglón más largo. col: fracción de la columna (1 = todo el ancho).
+ * charsM: igual que chars pero para celular; si se pasa, los renglones no se parten nunca.
  * w y pad: ancho máximo del contenedor y lo que se descuenta (márgenes + separación entre columnas).
  */
-export function fit({ chars, col = 1, w = 1152, pad = 112, max = "4rem" }: { chars: number; col?: number; w?: number; pad?: number; max?: string }): CSSProperties {
-  return { "--fit": (1 / (chars * 0.64)).toFixed(5), "--col": col, "--w": `${w}px`, "--pad": `${pad}px`, "--max": max } as CSSProperties;
+export function fit({ chars, charsM, col = 1, w = 1152, pad = 112, max = "4rem" }: { chars: number; charsM?: number; col?: number; w?: number; pad?: number; max?: string }): CSSProperties {
+  return { "--fit": (1 / (chars * 0.64)).toFixed(5), "--col": col, "--w": `${w}px`, "--pad": `${pad}px`, "--max": max, ...(charsM ? { "--fit-m": (1 / (charsM * 0.64)).toFixed(5) } : {}) } as CSSProperties;
 }
 
 /** Parte un texto en dos renglones por la palabra más cercana a la mitad. */

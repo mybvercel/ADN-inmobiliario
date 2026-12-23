@@ -42,7 +42,7 @@ export function FaqFloat() {
         aria-label="Preguntas frecuentes"
         data-open={open}
         inert={!open}
-        className="faq-panel fixed right-4 bottom-[13rem] z-50 flex max-h-[min(560px,calc(100svh-15rem))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-[24px] border border-line bg-white text-ink shadow-[0_28px_60px_-20px_rgb(11_37_64/0.45)] md:bottom-[9rem]"
+        className="faq-panel fixed right-4 bottom-[14.5rem] z-50 flex max-h-[min(560px,calc(100svh-16.5rem))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-[24px] border border-line bg-white text-ink shadow-[0_28px_60px_-20px_rgb(11_37_64/0.45)] md:bottom-[10rem]"
       >
         <div className="flex items-center justify-between gap-4 bg-ink px-6 py-5 text-white">
           <p className="font-display text-[1.25rem] leading-tight">
@@ -67,7 +67,7 @@ export function FaqFloat() {
         aria-expanded={open}
         aria-controls="faq-panel"
         aria-label={open ? "Cerrar preguntas frecuentes" : "Preguntas frecuentes"}
-        className="fixed right-4 bottom-[9.25rem] z-40 flex h-13 w-13 items-center justify-center rounded-full bg-ink text-turq ring-2 ring-turq/60 shadow-[0_10px_24px_-8px_rgb(0_0_0/0.45)] transition-transform duration-200 ease-[var(--ease-out)] active:scale-95 md:bottom-[5.25rem]"
+        className="globo fixed right-4 bottom-[10.5rem] z-40 flex h-13 w-13 items-center justify-center rounded-full bg-ink text-turq ring-2 ring-turq/60 shadow-[0_10px_24px_-8px_rgb(0_0_0/0.45)] transition-transform duration-200 ease-[var(--ease-out)] active:scale-95 md:bottom-[6rem]"
       >
         <span aria-hidden className="font-display text-[1.5rem] leading-none">{open ? "×" : "?"}</span>
       </button>

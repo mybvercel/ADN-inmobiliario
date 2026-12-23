@@ -103,3 +103,6 @@ export const FAQ: { q: string; a: string; dato?: string }[] = [
     dato: "Confirmar que ADN trabaja con oficinas de franquicias.",
   },
 ];
+
+/** Etapas del trabajo de una oficina: los «pares de bases» del ADN inmobiliario. */
+export const ETAPAS = ["Captación", "Prelisting", "Tasación", "Seguimiento", "Cierre", "Equipo", "Liderazgo", "Procesos"];

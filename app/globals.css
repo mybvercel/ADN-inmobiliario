@@ -465,6 +465,15 @@ p {
 .fit-title > .ln {
   display: block;
 }
+/* Títulos con medida propia para celular: siempre dos renglones */
+@media (max-width: 767px) {
+  .fit-title[style*="--fit-m"] {
+    font-size: min(var(--max), calc((100vw - 40px) * var(--fit-m)));
+  }
+  .fit-title[style*="--fit-m"] > .ln {
+    white-space: nowrap;
+  }
+}
 @media (min-width: 768px) {
   .fit-title > .ln {
     white-space: nowrap;
@@ -662,39 +671,19 @@ p {
 }
 
 /* ---------- Banda del ADN: brillo suave detrás y bordes que se funden con el fondo ---------- */
+/* En pantallas donde taparían el hero, los globos (preguntas y WhatsApp) aparecen al pasarlo */
+@media (max-width: 1279px) {
+  .globo {
+    transition: opacity 250ms, visibility 250ms;
+  }
+  html[data-hero] .globo {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
 .adn-banda {
   background: radial-gradient(ellipse 50% 60% at 50% 50%, rgb(73 180 236 / 0.12), transparent 70%);
   mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
-}
-
-/* ---------- Hero con video de fondo en gris y un ADN transparente detrás del título, que se despliega al entrar ---------- */
-/* eje en diagonal: sube de abajo a la izquierda hacia arriba a la derecha */
-.hero-adn-eje {
-  transform: translateY(-50%) rotate(-28deg);
-}
-@media (min-width: 768px) {
-  .hero-adn-eje {
-    transform: translateY(-50%) rotate(-14deg);
-  }
-}
-.hero-adn {
-  opacity: 0.45;
-  mask-image: linear-gradient(to right, transparent 4%, #000 22%, #000 78%, transparent 96%);
-  animation: hero-adn-entra 1s ease-out 0.2s both;
-}
-/* la entrada real (se dibuja de izquierda a derecha) la hace el canvas; acá solo aparece */
-@keyframes hero-adn-entra {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 0.45;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-adn {
-    animation: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

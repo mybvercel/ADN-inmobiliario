@@ -101,7 +101,7 @@ export function SiteHeader() {
           </Link>
           <nav
             aria-label="Principal"
-            className="hidden items-center gap-8 text-[14px] font-medium md:flex"
+            className="hidden items-center gap-8 text-[14px] font-medium lg:flex"
           >
             {NAV.map((n) => (
               <Link
@@ -113,7 +113,7 @@ export function SiteHeader() {
               </Link>
             ))}
           </nav>
-          <div className="hidden md:block">
+          <div className="hidden lg:block">
             <TrackedLink
               href="/diagnostico"
               ubicacion="header"
@@ -122,7 +122,7 @@ export function SiteHeader() {
               Pedí tu diagnóstico
             </TrackedLink>
           </div>
-          <details className="relative md:hidden">
+          <details className="relative lg:hidden">
             <summary
               className="flex h-11 w-11 items-center justify-center"
               aria-label="Abrir menú"
@@ -170,7 +170,7 @@ export function WhatsAppFloat() {
         target="_blank"
         rel="noopener"
         aria-label="Escribinos por WhatsApp"
-        className="fixed right-4 bottom-24 z-40 flex h-13 w-13 items-center justify-center rounded-full bg-[#1f8f4e] text-white shadow-[0_10px_24px_-8px_rgb(0_0_0/0.45)] transition-transform duration-200 ease-[var(--ease-out)] active:scale-95 md:bottom-6"
+        className="globo fixed right-4 bottom-24 z-40 flex h-13 w-13 items-center justify-center rounded-full bg-[#1f8f4e] text-white shadow-[0_10px_24px_-8px_rgb(0_0_0/0.45)] transition-transform duration-200 ease-[var(--ease-out)] active:scale-95 md:bottom-6"
       >
         <svg
           width="26"

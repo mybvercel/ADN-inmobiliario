@@ -10,8 +10,6 @@ import { useEffect, useRef } from "react";
 // · al entrar se dibuja de punta a punta,
 // · opcional: las etapas viajan sobre los cruces más abiertos.
 
-/** Etapas del trabajo de una oficina: los «pares de bases» del ADN inmobiliario. */
-export const ETAPAS = ["Captación", "Prelisting", "Tasación", "Seguimiento", "Cierre", "Equipo", "Liderazgo", "Procesos"];
 
 type Props = {
   className?: string;

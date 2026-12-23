@@ -50,7 +50,6 @@ export function ResourceCard({ r }: { r: Recurso }) {
       className="group flex h-full flex-col overflow-hidden rounded-[22px] border border-line bg-white transition-[border-color,box-shadow] duration-300 ease-[var(--ease-out)] hover:border-ink hover:shadow-[0_18px_40px_-24px_rgb(11_37_64/0.45)]"
     >
       <div className="relative aspect-[16/9] overflow-hidden bg-ink">
-        <span aria-hidden className="absolute -right-6 -bottom-6 z-10 h-16 w-16 rounded-full bg-turq" />
         <img src={foto(FOTO_TEMA[r.tema] ?? FOTOS.oficina, 700)} alt="" loading="lazy" className="bw h-full w-full object-cover opacity-85 transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.03]" />
       </div>
       <div className="flex flex-1 flex-col p-6">

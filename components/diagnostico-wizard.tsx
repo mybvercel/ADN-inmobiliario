@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Logo } from "./brand";
+import { Figura3D } from "./figura-3d";
 import { Pill, TwoLines, fit } from "./page-hero";
 import { track } from "@/lib/track";
 import { waLink } from "@/lib/site";
@@ -279,11 +280,11 @@ export function DiagnosticoWizard() {
       <div className="hero-glow flex min-h-svh flex-col overflow-x-clip bg-paper text-ink">
         {encabezado}
         <main className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-5 pt-6 pb-16 text-center md:px-8">
-          {/* Formas de la marca alrededor del título */}
-          <span aria-hidden className="absolute top-[8%] left-[4%] hidden h-24 w-24 rounded-[28px] bg-sky md:block" />
-          <span aria-hidden className="absolute bottom-[12%] left-[10%] hidden h-14 w-14 rounded-full bg-turq md:block" />
-          <span aria-hidden className="absolute top-[14%] right-[6%] hidden h-16 w-16 rounded-tl-full rounded-br-full bg-ink md:block" />
-          <span aria-hidden className="absolute right-[3%] bottom-[10%] hidden h-32 w-32 rounded-full bg-turq md:block" />
+          {/* Figuras 3D low-poly de inmobiliaria y ADN alrededor del título */}
+          <Figura3D tipo="casa" fase={0.6} className="absolute top-[3%] left-[1%] hidden h-40 w-40 md:block" />
+          <Figura3D tipo="adn" fase={2} velocidad={0.6} inclinacion={0.2} className="absolute bottom-[6%] left-[5%] hidden h-36 w-36 md:block" />
+          <Figura3D tipo="llave" fase={1.2} velocidad={-0.5} inclinacion={0.25} className="absolute top-[8%] right-[3%] hidden h-32 w-32 md:block" />
+          <Figura3D tipo="edificio" fase={0.3} velocidad={0.35} className="absolute right-[1%] bottom-[4%] hidden h-44 w-44 md:block" />
 
           <div className="wiz-in relative w-full">
             <TwoLines as="h1" className="mx-auto text-center" lines={["Diagnóstico gratuito:", <span key="b">descubrí el <span className="text-sky">ADN de tu inmobiliaria.</span></span>]} style={fit({ chars: 34, pad: 160, max: "3.6rem" })} />

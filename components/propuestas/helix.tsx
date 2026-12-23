@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
-import { ETAPAS } from "@/components/adn-vivo";
+import { ETAPAS } from "@/lib/site";
 
 /**
  * ADN de una inmobiliaria: doble hélice que gira.
