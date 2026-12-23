@@ -27,16 +27,23 @@ type Props = {
   strokeWidth?: number;
   className?: string;
   houses?: boolean;
+  /** la hélice corre de izquierda a derecha en lugar de arriba abajo */
+  horizontal?: boolean;
+  labelSize?: number;
 };
 
 const SAMPLES = 160;
 const r = (v: number) => Math.round(v * 100) / 100;
 
-function geometry(t: number, w: number, h: number, rungs: number, turns: number) {
-  const cx = w / 2;
-  const amp = w * 0.36;
-  const top = h * 0.04;
-  const span = h * 0.92;
+/** Calcula la hélice sobre un eje (largo) y la proyecta en x/y; en horizontal el eje es x. */
+function geometry(t: number, w: number, h: number, rungs: number, turns: number, horizontal = false) {
+  const across = horizontal ? h : w;
+  const along = horizontal ? w : h;
+  const cx = across / 2;
+  const amp = across * 0.36;
+  const top = along * 0.04;
+  const span = along * 0.92;
+  const xy = (c: number, p: number) => (horizontal ? [p, c] : [c, p]);
   const strand = (off: number) => {
     let front = "";
     let back = "";
@@ -44,8 +51,7 @@ function geometry(t: number, w: number, h: number, rungs: number, turns: number)
     for (let i = 0; i <= SAMPLES; i++) {
       const k = i / SAMPLES;
       const ang = k * turns * Math.PI * 2 + t + off;
-      const x = cx + amp * Math.sin(ang);
-      const y = top + k * span;
+      const [x, y] = xy(cx + amp * Math.sin(ang), top + k * span);
       const isFront = Math.cos(ang) >= 0;
       const p = `${x.toFixed(1)} ${y.toFixed(1)}`;
       if (isFront) front += prevFront === true ? ` L${p}` : ` M${p}`;
@@ -59,12 +65,13 @@ function geometry(t: number, w: number, h: number, rungs: number, turns: number)
   const steps = Array.from({ length: rungs }, (_, i) => {
     const k = (i + 0.5) / rungs;
     const ang = k * turns * Math.PI * 2 + t;
-    const x1 = cx + amp * Math.sin(ang);
-    const x2 = cx - amp * Math.sin(ang);
-    const y = top + k * span;
-    return { x1: r(x1), x2: r(x2), y: r(y), z1: r(Math.cos(ang)), width: r(Math.abs(Math.sin(ang))) };
+    const pos = top + k * span;
+    const [ax, ay] = xy(cx + amp * Math.sin(ang), pos);
+    const [bx, by] = xy(cx - amp * Math.sin(ang), pos);
+    const [mx, my] = xy(cx, pos);
+    return { ax: r(ax), ay: r(ay), bx: r(bx), by: r(by), mx: r(mx), my: r(my), z1: r(Math.cos(ang)), width: r(Math.abs(Math.sin(ang))) };
   });
-  return { s1, s2, steps, cx };
+  return { s1, s2, steps };
 }
 
 const HOUSE = "M-5 1.5 0 -3.5 5 1.5V6H-5Z";
@@ -84,9 +91,12 @@ export function Helix({
   strokeWidth = 3,
   className = "",
   houses = true,
+  horizontal = false,
+  labelSize = 11,
 }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
-  const init = geometry(0, width, height, rungs, turns);
+  const init = geometry(0, width, height, rungs, turns, horizontal);
+  const houseScale = strokeWidth / 3;
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -100,20 +110,22 @@ export function Helix({
     const start = performance.now();
     const tick = (now: number) => {
       const t = (((now - start) / 1000) * Math.PI * 2) / speed;
-      const g = geometry(t, width, height, rungs, turns);
+      const g = geometry(t, width, height, rungs, turns, horizontal);
       els.s1f?.setAttribute("d", g.s1.front);
       els.s1b?.setAttribute("d", g.s1.back);
       els.s2f?.setAttribute("d", g.s2.front);
       els.s2b?.setAttribute("d", g.s2.back);
       g.steps.forEach((s, i) => {
         const line = els[`r${i}`];
-        line?.setAttribute("x1", s.x1.toFixed(1));
-        line?.setAttribute("x2", s.x2.toFixed(1));
+        line?.setAttribute("x1", s.ax.toFixed(1));
+        line?.setAttribute("y1", s.ay.toFixed(1));
+        line?.setAttribute("x2", s.bx.toFixed(1));
+        line?.setAttribute("y2", s.by.toFixed(1));
         line?.setAttribute("opacity", (0.25 + 0.55 * s.width).toFixed(2));
         const n1 = els[`n1${i}`];
         const n2 = els[`n2${i}`];
-        n1?.setAttribute("transform", `translate(${s.x1.toFixed(1)} ${s.y.toFixed(1)}) scale(${(0.8 + 0.35 * s.z1).toFixed(2)})`);
-        n2?.setAttribute("transform", `translate(${s.x2.toFixed(1)} ${s.y.toFixed(1)}) scale(${(0.8 - 0.35 * s.z1).toFixed(2)})`);
+        n1?.setAttribute("transform", `translate(${s.ax.toFixed(1)} ${s.ay.toFixed(1)}) scale(${((0.8 + 0.35 * s.z1) * houseScale).toFixed(2)})`);
+        n2?.setAttribute("transform", `translate(${s.bx.toFixed(1)} ${s.by.toFixed(1)}) scale(${((0.8 - 0.35 * s.z1) * houseScale).toFixed(2)})`);
         n1?.setAttribute("opacity", (0.55 + 0.45 * s.z1).toFixed(2));
         n2?.setAttribute("opacity", (0.55 - 0.45 * s.z1).toFixed(2));
         const lab = els[`l${i}`];
@@ -123,32 +135,34 @@ export function Helix({
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [width, height, rungs, turns, speed]);
+  }, [width, height, rungs, turns, speed, horizontal, houseScale]);
 
   return (
     <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`} className={className} aria-hidden fill="none" style={{ color: rung }}>
       <path data-k={"s1b"} d={init.s1.back} stroke={a} strokeWidth={strokeWidth} strokeLinecap="round" opacity={0.35} />
       <path data-k={"s2b"} d={init.s2.back} stroke={b} strokeWidth={strokeWidth} strokeLinecap="round" opacity={0.35} />
       {init.steps.map((s, i) => (
-        <line key={`r${i}`} data-k={`r${i}`} x1={s.x1} x2={s.x2} y1={s.y} y2={s.y} stroke="currentColor" strokeWidth={1.2} strokeDasharray="2 4" opacity={r(0.25 + 0.55 * s.width)} />
+        <line key={`r${i}`} data-k={`r${i}`} x1={s.ax} x2={s.bx} y1={s.ay} y2={s.by} stroke="currentColor" strokeWidth={1.2 * houseScale} strokeDasharray="2 4" opacity={r(0.25 + 0.55 * s.width)} />
       ))}
       <path data-k={"s1f"} d={init.s1.front} stroke={a} strokeWidth={strokeWidth} strokeLinecap="round" />
       <path data-k={"s2f"} d={init.s2.front} stroke={b} strokeWidth={strokeWidth} strokeLinecap="round" />
       {houses &&
         init.steps.map((s, i) => (
           <g key={`n${i}`}>
-            <path data-k={`n1${i}`} d={HOUSE} fill={a} transform={`translate(${s.x1} ${s.y}) scale(${r(0.8 + 0.35 * s.z1)})`} opacity={r(0.55 + 0.45 * s.z1)} />
-            <path data-k={`n2${i}`} d={HOUSE} fill={b} transform={`translate(${s.x2} ${s.y}) scale(${r(0.8 - 0.35 * s.z1)})`} opacity={r(0.55 - 0.45 * s.z1)} />
+            <path data-k={`n1${i}`} d={HOUSE} fill={a} transform={`translate(${s.ax} ${s.ay}) scale(${r((0.8 + 0.35 * s.z1) * houseScale)})`} opacity={r(0.55 + 0.45 * s.z1)} />
+            <path data-k={`n2${i}`} d={HOUSE} fill={b} transform={`translate(${s.bx} ${s.by}) scale(${r((0.8 - 0.35 * s.z1) * houseScale)})`} opacity={r(0.55 - 0.45 * s.z1)} />
           </g>
         ))}
       {labels &&
         init.steps.map((s, i) => {
           const txt = ETAPAS[i % ETAPAS.length];
-          const w = r(txt.length * 6.4 + 18);
+          const k = labelSize / 11;
+          const w = r((txt.length * 6.4 + 18) * k);
+          const lh = r(20 * k);
           return (
-            <g key={`l${i}`} data-k={`l${i}`} opacity={r(Math.max(0, (s.width - 0.55) / 0.45))} transform={`translate(${init.cx} ${s.y})`}>
-              <rect x={-w / 2} y={-10} width={w} height={20} rx={10} fill={labelBg} />
-              <text textAnchor="middle" y={4} fontSize={11} fontWeight={600} fill={labelColor} style={{ fontFamily: "inherit" }}>
+            <g key={`l${i}`} data-k={`l${i}`} opacity={r(Math.max(0, (s.width - 0.55) / 0.45))} transform={`translate(${s.mx} ${s.my})`}>
+              <rect x={-w / 2} y={-lh / 2} width={w} height={lh} rx={lh / 2} fill={labelBg} />
+              <text textAnchor="middle" y={r(4 * k)} fontSize={labelSize} fontWeight={600} fill={labelColor} style={{ fontFamily: "inherit" }}>
                 {txt}
               </text>
             </g>

@@ -80,7 +80,6 @@ export default function Home() {
           {/* Degradé celeste flotante, detrás del título */}
           <span aria-hidden className="hero-blob hero-blob-a absolute" />
           <span aria-hidden className="hero-blob hero-blob-b absolute" />
-          <span aria-hidden className="hero-blob hero-blob-c absolute" />
 
           <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-col items-center px-5 text-center md:px-8">
             <TwoLines as="h1" lines={["Ordenamos tu inmobiliaria", <span key="b">para que crezca <span className="text-turq">con método.</span></span>]} className="hero-entra leading-[1.05] tracking-[-0.035em]" style={fit({ chars: 26, pad: 64, max: "4.4rem" })} />
@@ -102,22 +101,21 @@ export default function Home() {
             <div className="mt-8" data-reveal="" data-efecto="escala">
               <EscenasGaleria />
             </div>
-            <p className="font-display mt-6 text-center text-[1.2rem] leading-snug md:text-[1.4rem]">
-              Cada inmobiliaria tiene su ADN. <A>Te ayudamos a ordenarlo.</A>
-            </p>
           </div>
         </section>
 
-        {/* ---------------- SERVICIOS: tarjetas + hélice ---------------- */}
+        {/* ---------------- SERVICIOS: el ADN de la inmobiliaria (hélice grande) + tarjetas ---------------- */}
         <section id="servicios" className="on-ink bg-ink text-white">
-          <div className="mx-auto grid max-w-6xl grid-cols-[1fr_56px] gap-x-5 gap-y-12 px-5 py-24 sm:grid-cols-[1fr_150px] sm:gap-x-10 md:px-8 lg:grid-cols-[1fr_190px] lg:gap-x-12">
-            <div className="col-span-2 flex flex-col justify-between gap-6 sm:flex-row sm:items-end lg:col-span-1">
-              <TwoLines lines={["Entrenamos la parte de la inmobiliaria", <span key="b">que <span className="text-turq">nadie entrena</span></span>]} style={fit({ chars: 38, pad: 300, max: "2.9rem" })} />
-              <TrackedLink href="/diagnostico" ubicacion="servicios" className="btn btn-sky self-start whitespace-nowrap sm:self-end">
-                Pedí tu diagnóstico
-              </TrackedLink>
+          <div className="mx-auto max-w-6xl px-5 py-24 md:px-8">
+            <TwoLines lines={["Entrenamos la parte de la inmobiliaria", <span key="b">que <span className="text-turq">nadie entrena</span></span>]} className="text-center" style={fit({ chars: 38, pad: 64, max: "3rem" })} />
+            <p className="font-display mt-5 text-center text-[1.25rem] leading-snug md:text-[1.6rem]" data-reveal="">
+              Cada inmobiliaria tiene su <span className="text-turq">ADN</span>. Lo entrenamos parte por parte.
+            </p>
+            <div className="mt-8 md:mt-10" data-reveal="" data-efecto="escala">
+              <Helix className="hidden h-auto w-full lg:block" horizontal width={1100} height={240} a="#2fd3c5" b="#ffffff" rung="#2fd3c5" labelBg="#2fd3c5" labelColor="#0b2540" turns={1.5} rungs={8} strokeWidth={5} labelSize={15} />
+              <Helix className="mx-auto block h-auto w-full max-w-[280px] lg:hidden" width={280} height={480} a="#2fd3c5" b="#ffffff" rung="#2fd3c5" labelBg="#2fd3c5" labelColor="#0b2540" turns={1.4} rungs={8} strokeWidth={4.5} labelSize={14} />
             </div>
-            <div className="grid gap-5 min-[900px]:grid-cols-3">
+            <div className="mt-12 grid gap-5 min-[900px]:grid-cols-3">
               {PILARES.map((p, i) => {
                 const hl = i === 1;
                 return (
@@ -131,12 +129,10 @@ export default function Home() {
                 );
               })}
             </div>
-            {/* Hélice: en compu ocupa toda la altura de la sección (como la referencia); en tablet y celular queda fija al costado mientras bajás por las tarjetas. */}
-            <div className="relative lg:col-start-2 lg:row-span-2 lg:row-start-1">
-              <div className="sticky top-24 h-[min(620px,80vh)] lg:absolute lg:inset-0 lg:h-auto">
-                <Helix className="hidden h-full w-full sm:block" width={190} height={640} a="#2fd3c5" b="#ffffff" rung="#2fd3c5" labelBg="#2fd3c5" labelColor="#0b2540" turns={1.6} rungs={11} />
-                <Helix className="h-full w-full sm:hidden" width={56} height={620} a="#2fd3c5" b="#ffffff" rung="#2fd3c5" labels={false} houses={false} turns={2.2} rungs={16} strokeWidth={2.5} />
-              </div>
+            <div className="mt-12 flex justify-center">
+              <TrackedLink href="/diagnostico" ubicacion="servicios" className="btn btn-sky min-h-[54px] px-8 text-[15px]">
+                Pedí tu diagnóstico <span className="arrow" aria-hidden>⟶</span>
+              </TrackedLink>
             </div>
           </div>
         </section>
