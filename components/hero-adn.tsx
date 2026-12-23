@@ -254,7 +254,7 @@ export function HeroAdn({ titulo, socios }: { titulo: ReactNode; socios: ReactNo
   }, []);
 
   return (
-    <section ref={seccion} className="relative flex h-[calc(100svh-104px)] min-h-[590px] max-h-[760px] flex-col overflow-hidden bg-paper text-ink md:h-[calc(100svh-120px)] md:max-h-[860px]">
+    <section ref={seccion} className="relative flex h-[calc(100svh-104px)] min-h-[590px] max-h-[760px] flex-col overflow-hidden hero-fondo text-ink md:h-[calc(100svh-120px)] md:max-h-[860px]">
       <canvas ref={lienzo} aria-hidden className="font-display pointer-events-none absolute inset-0 h-full w-full" />
       <div className="relative z-10 mx-auto w-full max-w-6xl px-5 pt-8 md:px-8 md:pt-12">{titulo}</div>
       <div ref={hueco} aria-hidden className="min-h-0 flex-1" />

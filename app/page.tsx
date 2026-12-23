@@ -80,7 +80,7 @@ export default function Home() {
               </span>
               <span className="text-[13px] leading-snug md:text-[14px]">
                 <span className="block font-semibold whitespace-nowrap">Gonzalo, María <br className="sm:hidden" />y Roberto</span>
-                <span className="hidden text-muted sm:block">Coaches certificados ICF</span>
+                <span className="hidden text-ink sm:block">Coaches certificados ICF</span>
               </span>
             </a>
           }
