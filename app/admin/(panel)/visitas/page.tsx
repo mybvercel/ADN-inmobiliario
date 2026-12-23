@@ -27,7 +27,7 @@ export default async function Visitas({ searchParams }: PageProps<"/admin/visita
           ))}
         </dl>
         {nada ? (
-          <Vacio titulo="Todavía no hubo visitas en este período">Abrí la web desde el celular o en una ventana de incógnito: la visita aparece acá en segundos. Desde este navegador no cuenta, porque tenés la sesión abierta.</Vacio>
+          <Vacio titulo="Todavía no hubo visitas en este período">Abrí la web desde el celular o en una ventana de incógnito: la visita aparece acá en segundos.</Vacio>
         ) : <Linea datos={v.serie} />}
       </Panel>
 

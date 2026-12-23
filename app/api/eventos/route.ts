@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { COOKIE, tokenValido } from "@/lib/admin/auth";
+import { COOKIE, panelAbierto, tokenValido } from "@/lib/admin/auth";
 import { escribir, type Valor } from "@/lib/db";
 import { nombreFuente, nombreLugar } from "@/lib/admin/nombres";
 
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   if (h.get("sec-fetch-site") && h.get("sec-fetch-site") !== "same-origin") return nada;
   // Las visitas del equipo, con el panel abierto en el mismo navegador, no cuentan.
   const galleta = (h.get("cookie") ?? "").split("; ").find((c) => c.startsWith(`${COOKIE}=`));
-  if (tokenValido(galleta?.slice(COOKIE.length + 1))) return nada;
+  if (!panelAbierto() && tokenValido(galleta?.slice(COOKIE.length + 1))) return nada;
 
   const crudo = await req.text();
   if (crudo.length > 16000) return nada;

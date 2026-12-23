@@ -23,7 +23,7 @@ const MENU = [
   { t: "Editar la web", items: [["/admin/textos", "Textos", "textos"], ["/admin/recursos", "Recursos", "recursos"]] },
 ] as const;
 
-export function Menu({ nuevos }: { nuevos: number }) {
+export function Menu({ nuevos, abierto }: { nuevos: number; abierto: boolean }) {
   const ruta = usePathname();
   const movil = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
@@ -56,7 +56,9 @@ export function Menu({ nuevos }: { nuevos: number }) {
   const pie = (
     <div className="mt-6 space-y-0.5 border-t border-line pt-3 text-[14px]">
       <a href="/" target="_blank" rel="noopener" className="flex min-h-10 items-center rounded-[9px] px-3 text-[#33475b] hover:bg-[#f1f5f8]">Ver la web ↗</a>
-      <form action={salir}><button className="flex min-h-10 w-full items-center rounded-[9px] px-3 text-left text-[#33475b] hover:bg-[#f1f5f8]">Cerrar sesión</button></form>
+      {!abierto && (
+        <form action={salir}><button className="flex min-h-10 w-full items-center rounded-[9px] px-3 text-left text-[#33475b] hover:bg-[#f1f5f8]">Cerrar sesión</button></form>
+      )}
     </div>
   );
 

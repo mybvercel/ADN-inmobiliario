@@ -172,7 +172,7 @@ export function MapaCalor({ puntos, tocados, fondos, paginas, ruta, dispositivo,
           {sinDatos && (
             <Panel>
               <Vacio titulo={modo === "clics" ? "Todavía no hay clics acá" : "Todavía no hay lecturas acá"}>
-                Se pinta sobre la página a medida que la gente la usa desde {dispositivo === "celular" ? "un celular" : "una computadora"}. Tus visitas con la sesión abierta no cuentan.
+                Se pinta sobre la página a medida que la gente la usa desde {dispositivo === "celular" ? "un celular" : "una computadora"}.
               </Vacio>
             </Panel>
           )}

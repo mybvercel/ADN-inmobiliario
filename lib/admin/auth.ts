@@ -31,8 +31,12 @@ export async function abrirSesion() {
   });
 }
 
+/** Demo: el panel se abre sin clave. Con PANEL_CON_CLAVE=1 (y ADMIN_KEY) vuelve a pedirla. */
+export const panelAbierto = () => process.env.PANEL_CON_CLAVE !== "1";
+
 /** Va al principio de cada página, acción y ruta del panel: el layout solo no alcanza para proteger los datos. */
 export async function exigirAdmin() {
   await connection();
+  if (panelAbierto()) return;
   if (!tokenValido((await cookies()).get(COOKIE)?.value)) redirect("/admin/login");
 }

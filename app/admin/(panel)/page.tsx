@@ -19,7 +19,7 @@ export default async function Resumen({ searchParams }: PageProps<"/admin">) {
   ]);
   const atender = nuevos.filter((c) => c.tipo !== "newsletter").slice(0, 6);
   const pasos = [
-    { ok: hecho.vistas > 0, t: "Abrí la web desde el celular", d: "La visita aparece acá en segundos. Desde este navegador no cuenta, porque tenés la sesión abierta." },
+    { ok: hecho.vistas > 0, t: "Abrí la web desde el celular", d: "La visita aparece acá en segundos." },
     { ok: hecho.diag > 0, t: "Hacé un diagnóstico de prueba", d: "Vas a ver el contacto, sus respuestas y el puntaje." },
     { ok: hecho.textos > 0, t: "Cambiá un texto de la web", d: "Se publica al instante y podés deshacerlo.", href: "/admin/textos" },
   ];
