@@ -7,8 +7,8 @@ import { StickyCta, TrackedA, TrackedLink } from "@/components/client";
 import { MapaArgentina } from "@/components/mapa-argentina";
 import { AgendaMuestra } from "@/components/agenda";
 import { EscenasGaleria } from "@/components/escenas";
-import { Helix } from "@/components/propuestas/helix";
-import { EQUIPO, FAQ, SITE, waLink } from "@/lib/site";
+import { AdnVivo, ETAPAS } from "@/components/adn-vivo";
+import { EQUIPO, FAQ, SITE, msgSocio, waLink } from "@/lib/site";
 import { RECURSOS } from "@/lib/recursos";
 import { foto } from "@/lib/fotos";
 import { HERO, PILARES } from "@/lib/propuestas";
@@ -77,9 +77,14 @@ export default function Home() {
           </video>
           {/* Oscurecido neutro (sin tinte de color) para que el título y los botones se lean bien */}
           <span aria-hidden className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/35 to-black/75" />
-          {/* Degradé celeste flotante, detrás del título */}
-          <span aria-hidden className="hero-blob hero-blob-a absolute" />
-          <span aria-hidden className="hero-blob hero-blob-b absolute" />
+          {/* ADN ilustrado en diagonal, transparente, detrás del título: sube de abajo a la izquierda hacia arriba a la derecha */}
+          <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div className="hero-adn-eje absolute top-[46%] left-[-25%] w-[150%] md:top-[44%] md:left-[-20%] md:w-[140%]">
+              <div className="hero-adn">
+                <AdnVivo className="h-[150px] w-full md:h-[180px]" />
+              </div>
+            </div>
+          </div>
 
           <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-col items-center px-5 text-center md:px-8">
             <TwoLines as="h1" lines={["Ordenamos tu inmobiliaria", <span key="b">para que crezca <span className="text-turq">con método.</span></span>]} className="hero-entra leading-[1.05] tracking-[-0.035em]" style={fit({ chars: 26, pad: 64, max: "4.4rem" })} />
@@ -106,15 +111,15 @@ export default function Home() {
 
         {/* ---------------- SERVICIOS: el ADN de la inmobiliaria (hélice grande) + tarjetas ---------------- */}
         <section id="servicios" className="on-ink bg-ink text-white">
-          <div className="mx-auto max-w-6xl px-5 py-24 md:px-8">
+          <div className="mx-auto max-w-6xl px-5 pt-24 md:px-8">
             <TwoLines lines={["Entrenamos la parte de la inmobiliaria", <span key="b">que <span className="text-turq">nadie entrena</span></span>]} className="text-center" style={fit({ chars: 38, pad: 64, max: "3rem" })} />
-            <p className="font-display mt-5 text-center text-[1.25rem] leading-snug md:text-[1.6rem]" data-reveal="">
-              Cada inmobiliaria tiene su <span className="text-turq">ADN</span>. Lo entrenamos parte por parte.
-            </p>
-            <div className="mt-8 md:mt-10" data-reveal="" data-efecto="escala">
-              <Helix className="hidden h-auto w-full lg:block" horizontal width={1100} height={240} a="#2fd3c5" b="#ffffff" rung="#2fd3c5" labelBg="#2fd3c5" labelColor="#0b2540" turns={1.5} rungs={8} strokeWidth={5} labelSize={15} />
-              <Helix className="mx-auto block h-auto w-full max-w-[280px] lg:hidden" width={280} height={480} a="#2fd3c5" b="#ffffff" rung="#2fd3c5" labelBg="#2fd3c5" labelColor="#0b2540" turns={1.4} rungs={8} strokeWidth={4.5} labelSize={14} />
-            </div>
+          </div>
+          {/* Hélice de borde a borde en compu; vertical y centrada en celular */}
+          <div className="adn-banda mt-10 md:mt-12" data-reveal="" data-efecto="escala">
+            <AdnVivo className="hidden h-[240px] w-full lg:block" cinta={22} pares={9} velocidad={0.55} vueltaRel={1.9} ondula={0.06} etiquetas={ETAPAS} etiquetaTam={15} />
+            <AdnVivo className="mx-auto h-[500px] w-full max-w-[300px] lg:hidden" vertical cinta={20} pares={8} velocidad={0.55} vueltaRel={1.1} ondula={0.05} etiquetas={ETAPAS} etiquetaTam={14} />
+          </div>
+          <div className="mx-auto max-w-6xl px-5 pb-24 md:px-8">
             <div className="mt-12 grid gap-5 min-[900px]:grid-cols-3">
               {PILARES.map((p, i) => {
                 const hl = i === 1;
@@ -218,7 +223,7 @@ export default function Home() {
                     ))}
                   </ul>
                   {s.whatsapp && (
-                    <TrackedA ubicacion={`equipo_${s.id}`} href={waLink(`Hola ${s.nombre.split(" ")[0]}, vengo de la web de ADN.`, s.whatsapp)} target="_blank" rel="noopener" className="link-u mt-5 inline-block text-[15px] font-semibold">
+                    <TrackedA ubicacion={`equipo_${s.id}`} href={waLink(msgSocio(s.nombre), s.whatsapp)} target="_blank" rel="noopener" className="link-u mt-5 inline-block text-[15px] font-semibold">
                       Escribirle a {s.nombre.split(" ")[0]} ⟶
                     </TrackedA>
                   )}
@@ -265,8 +270,11 @@ export default function Home() {
         <section id="agendar" className="on-ink relative scroll-mt-4 overflow-hidden bg-ink px-5 py-24 text-white md:px-8 md:py-28">
           <div className="relative mx-auto max-w-5xl">
             <TwoLines lines={["Reunión estratégica para ver", <span key="b" className="text-turq">dónde perdés operaciones.</span>]} className="text-center" style={fit({ chars: 28, pad: 64, max: "3.2rem" })} />
-            <p className="mx-auto mt-5 max-w-2xl text-center text-[15px] leading-relaxed text-mist">
-              Analizamos con vos cómo captan, cómo hacen seguimiento y quién hace qué. Te vas con un diagnóstico claro y los primeros pasos, trabajemos juntos o no.
+            <p className="font-display mt-6 text-center text-[1.2rem] leading-snug md:text-[1.45rem]">
+              Cada inmobiliaria tiene su <span className="text-turq">ADN</span>. En esta reunión analizamos el tuyo.
+            </p>
+            <p className="mx-auto mt-3 max-w-2xl text-center text-[15px] leading-relaxed text-mist">
+              Cómo captan, cómo hacen seguimiento y quién hace qué. Te vas con un diagnóstico claro y los primeros pasos, trabajemos juntos o no.
             </p>
             <div className="relative mt-14" data-reveal="" data-efecto="escala">
               <span aria-hidden className="absolute -top-8 -left-8 hidden h-40 w-40 rounded-[44px] bg-sky md:block" />

@@ -12,6 +12,11 @@ export const SITE = {
   ciudadBase: "Buenos Aires",
 };
 
+/** Mensaje con el que se abre el chat con cada socio desde la web. */
+export function msgSocio(nombre: string) {
+  return `¡Hola ${nombre.split(" ")[0]}! Vengo de la web de ADN Inmobiliario y quiero hacerte una consulta.`;
+}
+
 export function waLink(texto = "Hola ADN, vengo de la web y quiero hacer una consulta.", numero = SITE.whatsapp) {
   return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
 }
@@ -50,6 +55,7 @@ export const EQUIPO: Socio[] = [
       "Trabaja para que la inmobiliaria no dependa de una sola persona. Por eso arma manuales de procedimientos y acompaña procesos de sucesión.",
     bio: "Más de diez años acompañando empresas y equipos comerciales. Suma Comunicación No Violenta y neuromarketing para que el equipo escuche mejor, capte mejor y sostenga las conversaciones difíciles. Da la charla «Vender más y mejor».",
     temas: ["Venta consultiva", "Liderazgo comercial", "Comunicación No Violenta", "Neuromarketing"],
+    whatsapp: "5491157273640",
   },
   {
     id: "roberto",

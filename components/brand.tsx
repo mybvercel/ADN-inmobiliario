@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { SITE, waLink } from "@/lib/site";
+import { SITE, msgSocio, waLink } from "@/lib/site";
 import { TrackedA, TrackedLink } from "./client";
 import { NewsletterForm } from "./forms";
 import { FaqFloat } from "./faq-float";
@@ -239,10 +239,7 @@ export function SiteFooter() {
             <div className="mt-2 space-y-1">
               <TrackedA
                 ubicacion="footer_gonzalo"
-                href={waLink(
-                  "Hola Gonzalo, vengo de la web de ADN.",
-                  "5491161913831",
-                )}
+                href={waLink(msgSocio("Gonzalo"), "5491161913831")}
                 target="_blank"
                 rel="noopener"
                 className="link-u block w-fit font-semibold"
@@ -251,15 +248,15 @@ export function SiteFooter() {
               </TrackedA>
               <TrackedA
                 ubicacion="footer_roberto"
-                href={waLink(
-                  "Hola Roberto, vengo de la web de ADN.",
-                  "5491136830740",
-                )}
+                href={waLink(msgSocio("Roberto"), "5491136830740")}
                 target="_blank"
                 rel="noopener"
                 className="link-u block w-fit font-semibold"
               >
                 Roberto · 11 3683-0740
+              </TrackedA>
+              <TrackedA ubicacion="footer_maria" href={waLink(msgSocio("María"), "5491157273640")} target="_blank" rel="noopener" className="link-u block w-fit font-semibold">
+                María · 11 5727-3640
               </TrackedA>
             </div>
           </div>

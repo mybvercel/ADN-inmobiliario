@@ -661,67 +661,38 @@ p {
   animation: wiz-in 420ms var(--ease-out) both;
 }
 
-/* ---------- Hero con video de fondo: degradé celeste flotante encima, en gris ---------- */
-/* Loma de luz celeste que sube desde abajo hasta la altura del título */
-.hero-blob {
-  pointer-events: none;
-  border-radius: 50%;
-  filter: blur(70px);
-  mix-blend-mode: screen;
-  animation: hero-blob-flotar 16s ease-in-out infinite;
+/* ---------- Banda del ADN: brillo suave detrás y bordes que se funden con el fondo ---------- */
+.adn-banda {
+  background: radial-gradient(ellipse 50% 60% at 50% 50%, rgb(73 180 236 / 0.12), transparent 70%);
+  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
 }
-.hero-blob-a {
-  left: 10%;
-  bottom: -42%;
-  height: 100%;
-  width: 80%;
-  opacity: 0.5;
-  background: radial-gradient(ellipse at center, rgb(73 180 236) 0%, rgb(73 180 236 / 0.5) 40%, transparent 70%);
+
+/* ---------- Hero con video de fondo en gris y un ADN transparente detrás del título, que se despliega al entrar ---------- */
+/* eje en diagonal: sube de abajo a la izquierda hacia arriba a la derecha */
+.hero-adn-eje {
+  transform: translateY(-50%) rotate(-28deg);
 }
-.hero-blob-b {
-  left: 30%;
-  bottom: -30%;
-  height: 70%;
-  width: 40%;
-  opacity: 0.35;
-  background: radial-gradient(ellipse at center, rgb(47 211 197), transparent 70%);
-  animation-name: hero-blob-deriva;
-  animation-duration: 20s;
-}
-@keyframes hero-blob-flotar {
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-  50% {
-    transform: translate(3%, -5%) scale(1.06);
+@media (min-width: 768px) {
+  .hero-adn-eje {
+    transform: translateY(-50%) rotate(-14deg);
   }
 }
-@keyframes hero-blob-deriva {
-  0%,
-  100% {
-    transform: translate(-25%, 0);
-  }
-  50% {
-    transform: translate(25%, -8%);
-  }
+.hero-adn {
+  opacity: 0.45;
+  mask-image: linear-gradient(to right, transparent 4%, #000 22%, #000 78%, transparent 96%);
+  animation: hero-adn-entra 1s ease-out 0.2s both;
 }
-@media (max-width: 767px) {
-  .hero-blob-a {
-    left: -15%;
-    width: 130%;
-    bottom: -30%;
-    height: 75%;
+/* la entrada real (se dibuja de izquierda a derecha) la hace el canvas; acá solo aparece */
+@keyframes hero-adn-entra {
+  from {
+    opacity: 0;
   }
-  .hero-blob-b {
-    left: 10%;
-    width: 80%;
-    bottom: -20%;
-    height: 50%;
+  to {
+    opacity: 0.45;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-blob {
+  .hero-adn {
     animation: none;
   }
 }
