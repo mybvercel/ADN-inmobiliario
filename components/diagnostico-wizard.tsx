@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Logo } from "./brand";
+import { Logo } from "./logo";
 import { Figura3D } from "./figura-3d";
 import { Pill, TwoLines, fit } from "./page-hero";
 import { track } from "@/lib/track";

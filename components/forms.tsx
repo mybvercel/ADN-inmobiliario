@@ -79,7 +79,7 @@ export function NewsletterForm() {
 }
 
 /* ---------------- Recurso con email ---------------- */
-export function ResourceGate({ slug, nombre }: { slug: string; nombre: string }) {
+export function ResourceGate({ slug, nombre, enlace }: { slug: string; nombre: string; enlace?: string }) {
   const [estado, setEstado] = useState<Estado>("idle");
   const [error, setError] = useState("");
   const id = useId();
@@ -96,6 +96,17 @@ export function ResourceGate({ slug, nombre }: { slug: string; nombre: string })
       setError((err as Error).message);
       setEstado("error");
     }
+  }
+
+  if (estado === "ok" && enlace) {
+    return (
+      <div role="status" className="rounded-[24px] bg-white p-6">
+        <p className="font-serif text-2xl">¡Listo! Ya podés bajarlo.</p>
+        <a href={enlace} target="_blank" rel="noopener" className="btn btn-primary mt-5 w-full" onClick={() => track("descarga", { recurso: slug })}>
+          Abrir el archivo <span className="arrow" aria-hidden>⟶</span>
+        </a>
+      </div>
+    );
   }
 
   if (estado === "ok") {
@@ -122,7 +133,7 @@ export function ResourceGate({ slug, nombre }: { slug: string; nombre: string })
       </Field>
       {estado === "error" && <p id={`${id}-err`} className="text-[14px] text-flag" role="alert">{error}</p>}
       <button className="btn btn-primary w-full" disabled={estado === "enviando"}>
-        {estado === "enviando" ? "Enviando…" : "Mandámelo al mail"}
+        {estado === "enviando" ? "Enviando…" : enlace ? "Descargar gratis" : "Mandámelo al mail"}
       </button>
       <p className="text-[13px] text-muted">Te sumamos al mail semanal. Te das de baja con un clic.</p>
     </form>

@@ -2,7 +2,8 @@
 // Home · estilo «Agencia» (propuesta 5) en azules y turquesa, con las formas geométricas de la propuesta 2.
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { SiteFooter, SiteHeader, Logo, WhatsAppFloat } from "@/components/brand";
+import { SiteFooter, SiteHeader, Logo } from "@/components/brand";
+import { WhatsAppFloat } from "@/components/flotantes";
 import { StickyCta, TrackedA, TrackedLink } from "@/components/client";
 import { MapaArgentina } from "@/components/mapa-argentina";
 import { AgendaMuestra } from "@/components/agenda";
@@ -10,39 +11,41 @@ import { EscenasGaleria } from "@/components/escenas";
 import { AdnBarras } from "@/components/adn-barras";
 import { HeroAdn } from "@/components/hero-adn";
 import { Carrusel } from "@/components/carrusel";
-import { EQUIPO, ETAPAS, FAQ, SITE, msgSocio, waLink } from "@/lib/site";
-import { RECURSOS } from "@/lib/recursos";
+import { EQUIPO, ETAPAS, SITE, msgSocio, waLink } from "@/lib/site";
+import { getDestacados, getFaq, getTextos } from "@/lib/contenido";
 import { ResourceCard } from "@/components/ui";
 import { TwoLines, fit } from "@/components/page-hero";
 
-/** Testimonios de DEMOSTRACIÓN (ficticios). Reemplazar por textos reales de clientes, con su permiso, antes de publicar. */
-const TESTIMONIOS: { texto: string; nombre: string; oficina: string; iniciales: string }[] = [
-  { texto: "Antes cada asesor captaba a su manera. Hoy todos llegan al prelisting con el mismo guion y le explican al propietario por qué conviene la exclusiva.", nombre: "Carolina Benítez", oficina: "Benítez Propiedades · Córdoba", iniciales: "CB" },
-  { texto: "Lo que más valoro es que no nos dieron teoría: trabajaron con nuestros casos reales. Hoy la oficina funciona aunque yo no esté, y por primera vez me tomé unas vacaciones tranquilo.", nombre: "Martín Aguirre", oficina: "Aguirre Inmobiliaria · Rosario", iniciales: "MA" },
-  { texto: "Entró gente nueva al equipo y esta vez se quedó. Tienen un proceso claro, objetivos por semana y alguien que los acompaña desde el primer día.", nombre: "Lucía Ferrero", oficina: "Ferrero & Asociados · Mendoza", iniciales: "LF" },
-];
+/** Ajusta la medida del título cuando el texto cambia de largo (n: letras del texto original), con margen por las letras anchas. */
+function medida(chars: number, n: number, ...renglones: string[]) {
+  const letras = Math.max(...renglones.map((r) => r.length));
+  return +((chars * letras * (letras > n ? 1.08 : 1)) / n).toFixed(1);
+}
 
-const PASOS = [
-  { t: "Diagnóstico", d: "Nos sentamos con vos y con tu equipo a ver cómo trabajan hoy, operación por operación.", e: "Un mapa de dónde se te caen las operaciones." },
-  { t: "Plan a medida", d: "Según lo que aparezca: consultoría, capacitación, mentoring o coaching. Para vos solo, en grupo o en tu oficina.", e: "Objetivos por semana, cada uno con su responsable." },
-  { t: "Puesta en práctica", d: "Entrenamos con los casos que tenés en curso y acompañamos al equipo mientras lo aplica.", e: "Guiones escritos de prelisting, seguimiento e informe al propietario." },
-  { t: "Medición", d: "Revisamos números y conductas con cada agente, y ajustamos lo que no funcionó.", e: "Sabés qué cambió y qué falta, agente por agente." },
-];
-
-/** Qué trabajamos, según para quién es. */
-const SERVICIOS = [
-  { t: "Para el dueño", d: "Coaching 1 a 1 para dejar de ser el cuello de botella: decidir mejor, delegar y que la oficina no se frene cuando no estás." },
-  { t: "Para el equipo", d: "Capacitación con sus propios casos: la captación que se cayó, el prelisting que no cerró, la objeción que siempre vuelve." },
-  { t: "Para la oficina", d: "Un manual con quién hace qué en cada operación, para que cuando entra alguien nuevo no haya que explicar todo de cero." },
-];
-
-
+/** Texto distinto en celular y en compu. */
+function Doble({ celu, compu }: { celu: string; compu: string }) {
+  return (
+    <>
+      <span className="md:hidden">{celu}</span>
+      <span className="hidden md:inline">{compu}</span>
+    </>
+  );
+}
 
 function H2({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <h2 className={`font-display text-[1.85rem] leading-[1.08] md:text-[3rem] ${className}`}>{children}</h2>;
 }
 
-export default function Home() {
+export default async function Home() {
+  const [t, faq, destacados] = await Promise.all([getTextos(), getFaq(), getDestacados()]);
+  const servicios = [0, 1, 2].map((i) => ({ t: t[`servicios.${i}.t`], d: t[`servicios.${i}.d`] }));
+  const pasos = [0, 1, 2, 3].map((i) => ({ t: t[`pasos.${i}.t`], d: t[`pasos.${i}.d`], e: t[`pasos.${i}.e`] }));
+  const testimonios = [0, 1, 2].map((i) => ({
+    texto: t[`testimonios.${i}.x`],
+    nombre: t[`testimonios.${i}.n`],
+    oficina: t[`testimonios.${i}.o`],
+    iniciales: t[`testimonios.${i}.n`].split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase(),
+  }));
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -58,19 +61,20 @@ export default function Home() {
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
-      mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+      mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
     },
   ];
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <SiteHeader />
 
       <main id="contenido" className="overflow-x-clip">
         {/* ---------------- HERO: letras sueltas que se ordenan y forman el ADN con el nombre de la inmobiliaria ---------------- */}
         <HeroAdn
-          titulo={<TwoLines as="h1" lines={["Ordenamos el ADN", "de tu inmobiliaria."]} className="hero-entra text-center leading-[0.98] font-extrabold! tracking-[-0.05em]" style={fit({ chars: 15.2, charsM: 15.5, pad: 84, max: "6.2rem" })} />}
+          titulo={<TwoLines as="h1" lines={[t["hero.l1"], t["hero.l2"]]} className="hero-entra text-center leading-[0.98] font-extrabold! tracking-[-0.05em]" style={fit({ chars: medida(15.2, 19, t["hero.l1"], t["hero.l2"]), charsM: medida(15.5, 19, t["hero.l1"], t["hero.l2"]), pad: 84, max: "6.2rem" })} />}
+          botones={[t["hero.b1"], t["hero.b2"]]}
           socios={
             <a href="#equipo" className="flex items-center gap-2.5 text-left">
               <span className="flex shrink-0 -space-x-3">
@@ -89,7 +93,7 @@ export default function Home() {
         {/* ---------------- SERVICIOS: el ADN de la inmobiliaria (hélice), qué trabajamos y qué cambia (escenas) ---------------- */}
         <section id="servicios" className="on-ink bg-ink text-white">
           <div className="mx-auto max-w-6xl px-5 pt-20 md:px-8 md:pt-24">
-            <TwoLines lines={[<span key="a">Entrenamos la parte<span className="hidden md:inline"> de la inmobiliaria</span></span>, <span key="b">que nadie entrena</span>]} className="text-center" style={fit({ chars: 38, charsM: 18, pad: 64, max: "3rem" })} />
+            <TwoLines lines={[<Doble key="a" celu={t["servicios.l1m"]} compu={t["servicios.l1"]} />, t["servicios.l2"]]} className="text-center" style={fit({ chars: medida(38, 38, t["servicios.l1"], t["servicios.l2"]), charsM: medida(18, 19, t["servicios.l1m"], t["servicios.l2"]), pad: 64, max: "3rem" })} />
           </div>
           {/* ADN de barras: acostado en compu, parado y centrado en celular y tablet */}
           <div className="adn-banda mt-10 md:mt-12" data-reveal="" data-efecto="escala">
@@ -98,7 +102,7 @@ export default function Home() {
           <div className="mx-auto max-w-6xl px-5 pb-20 md:px-8 md:pb-24">
             {/* Qué trabajamos: tres columnas de texto, sin tarjetas */}
             <div className="mt-10 grid gap-7 md:mt-14 md:grid-cols-3 md:gap-10">
-              {SERVICIOS.map((p) => (
+              {servicios.map((p) => (
                 <div key={p.t} data-reveal="" className="border-t border-ink-3 pt-5">
                   <p className="font-display text-[1.3rem] leading-tight md:text-[1.45rem]">{p.t}</p>
                   <p className="mt-2.5 text-[15px] leading-relaxed text-mist">{p.d}</p>
@@ -119,18 +123,18 @@ export default function Home() {
 
         {/* ---------------- COBERTURA: mapa de Argentina ---------------- */}
         <section id="cobertura" className="scroll-mt-4 overflow-x-clip bg-paper px-5 py-16 md:px-8 md:py-7">
-          <TwoLines lines={["Estés donde estés,", "llegamos a tu inmobiliaria."]} className="mx-auto max-w-6xl md:text-center" style={fit({ chars: 27, charsM: 23, pad: 64, max: "3.2rem" })} />
+          <TwoLines lines={[t["cobertura.l1"], t["cobertura.l2"]]} className="mx-auto max-w-6xl md:text-center" style={fit({ chars: medida(27, 27, t["cobertura.l1"], t["cobertura.l2"]), charsM: medida(23, 27, t["cobertura.l1"], t["cobertura.l2"]), pad: 64, max: "3.2rem" })} />
           <div className="mx-auto mt-7 grid max-w-6xl items-center gap-3 md:mt-4 md:grid-cols-[1fr_auto_1fr] md:gap-10">
             <div className="flex flex-col rounded-[22px] bg-ink p-6 text-white md:items-center md:rounded-[28px] md:p-8 md:text-center md:max-w-[19rem] md:justify-self-end">
               <p className="font-display text-[1.6rem] leading-none text-turq md:text-[2rem]">Presencial</p>
-              <p className="mt-2 text-[15px] leading-relaxed md:mt-3">En tu oficina, en CABA y Gran Buenos Aires.</p>
+              <p className="mt-2 text-[15px] leading-relaxed md:mt-3">{t["cobertura.presencial"]}</p>
             </div>
             <div data-reveal="" data-efecto="escala" className="hidden md:block">
               <MapaArgentina />
             </div>
             <div className="flex flex-col items-start rounded-[22px] bg-white p-6 ring-1 ring-line md:items-center md:rounded-[28px] md:p-8 md:text-center md:max-w-[19rem] md:justify-self-start">
               <p className="font-display text-[1.6rem] leading-none text-sky-deep md:text-[2rem]">Online</p>
-              <p className="mt-2 text-[15px] leading-relaxed md:mt-3">Por videollamada, en las 23 provincias y CABA.</p>
+              <p className="mt-2 text-[15px] leading-relaxed md:mt-3">{t["cobertura.online"]}</p>
               <TrackedLink href="/diagnostico" ubicacion="cobertura" className="btn btn-primary mt-5 min-h-[48px] px-6 text-[14px] md:mt-6">
                 Pedí tu diagnóstico
               </TrackedLink>
@@ -141,12 +145,12 @@ export default function Home() {
         {/* ---------------- MÉTODO ---------------- */}
         <section id="metodo" className="relative scroll-mt-4 px-5 py-16 md:px-8 md:py-28">
           <div className="relative mx-auto max-w-6xl">
-            <H2 className="md:text-center">Cómo trabajamos con tu oficina</H2>
+            <H2 className="md:text-center">{t["metodo.t"]}</H2>
             <ol data-reveal="" data-efecto="nada" className="relative mt-10 grid gap-7 md:mt-14 md:grid-cols-2 md:gap-5 lg:grid-cols-4 lg:gap-6 lg:pt-[4.75rem]">
               {/* Línea que une los cuatro números: horizontal en compu, vertical en celular */}
               <span aria-hidden className="metodo-linea absolute top-[calc(1.625rem-1px)] right-[calc((100%-4.5rem)/8)] left-[calc((100%-4.5rem)/8)] hidden h-0.5 rounded-full bg-gradient-to-r from-ink via-sky to-turq lg:block" />
               <span aria-hidden className="absolute top-6 bottom-10 left-[1.625rem] w-0.5 -translate-x-1/2 bg-gradient-to-b from-ink via-sky to-turq md:hidden" />
-              {PASOS.map((p, i) => (
+              {pasos.map((p, i) => (
                 <li key={p.t} data-reveal="" className={`relative flex gap-4 md:flex-col md:items-center md:gap-0 md:rounded-[22px] md:p-7 md:text-center ${i === 3 ? "md:bg-ink md:text-white" : "md:bg-paper"}`}>
                   <span
                     className={`font-display relative grid h-[3.25rem] w-[3.25rem] shrink-0 place-items-center rounded-full text-[17px] ring-8 ring-white lg:absolute lg:-top-[4.75rem] lg:left-1/2 lg:-translate-x-1/2 ${i === 3 ? "bg-turq text-ink md:max-lg:ring-ink" : "bg-ink text-white md:max-lg:ring-paper"}`}
@@ -206,9 +210,9 @@ export default function Home() {
         {/* ---------------- TESTIMONIOS (demo: ver TESTIMONIOS arriba) ---------------- */}
         <section id="testimonios" className="scroll-mt-4 overflow-x-clip bg-paper px-5 pt-4 pb-16 md:px-8 md:py-24">
           <div className="mx-auto max-w-6xl">
-            <TwoLines lines={["Lo que dicen las oficinas", "que ya trabajan con ADN."]} className="md:text-center" style={fit({ chars: 32, charsM: 23, pad: 64, max: "3.2rem" })} />
+            <TwoLines lines={[t["testimonios.l1"], t["testimonios.l2"]]} className="md:text-center" style={fit({ chars: medida(32, 25, t["testimonios.l1"], t["testimonios.l2"]), charsM: medida(23, 25, t["testimonios.l1"], t["testimonios.l2"]), pad: 64, max: "3.2rem" })} />
             <Carrusel etiqueta="Testimonios" intervalo={7000} className="mt-12">
-              {TESTIMONIOS.map((t, i) => (
+              {testimonios.map((t, i) => (
                 <figure
                   key={i}
                   className="relative flex h-full flex-col rounded-[26px] border border-line bg-white p-7 text-ink transition-colors duration-700 group-data-[activo=true]/c:border-ink group-data-[activo=true]/c:bg-ink group-data-[activo=true]/c:text-white md:p-8"
@@ -232,12 +236,12 @@ export default function Home() {
         {/* ---------------- PRIMERA LLAMADA ---------------- */}
         <section id="agendar" className="on-ink relative scroll-mt-4 overflow-hidden bg-ink px-5 py-16 text-white md:px-8 md:py-28">
           <div className="relative mx-auto max-w-5xl">
-            <TwoLines lines={[<span key="a">Reunión <span className="hidden md:inline">estratégica </span>para ver</span>, "dónde perdés operaciones."]} className="md:text-center" style={fit({ chars: 28, charsM: 23, pad: 64, max: "3.2rem" })} />
+            <TwoLines lines={[<Doble key="a" celu={t["agendar.l1m"]} compu={t["agendar.l1"]} />, t["agendar.l2"]]} className="md:text-center" style={fit({ chars: medida(28, 28, t["agendar.l1"], t["agendar.l2"]), charsM: medida(23, 25, t["agendar.l1m"], t["agendar.l2"]), pad: 64, max: "3.2rem" })} />
             <p className="font-display mt-6 text-[1.2rem] md:text-center leading-snug md:text-[1.45rem]">
-              Cada inmobiliaria tiene su ADN. En esta reunión analizamos el tuyo.
+              {t["agendar.p1"]}
             </p>
             <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-mist md:mx-auto md:text-center">
-              La hace Gonzalo, por videollamada o en tu oficina si estás en CABA. Trabajemos juntos o no, te vas con los primeros pasos.
+              {t["agendar.p2"]}
             </p>
             <div className="relative mt-10 md:mt-14" data-reveal="" data-efecto="escala">
               <div className="relative grid overflow-hidden rounded-[26px] bg-white text-ink md:grid-cols-[0.85fr_1.15fr]">
@@ -276,7 +280,7 @@ export default function Home() {
               </Link>
             </div>
             <div className="-mx-5 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:mt-12 md:grid md:grid-cols-2 md:gap-5 lg:grid-cols-[1.35fr_1fr_1fr] md:overflow-visible md:px-0 md:pb-0">
-              {[RECURSOS[4], RECURSOS[2], RECURSOS[1]].map((r) => (
+              {destacados.map((r) => (
                 <div key={r.slug} className="w-[84%] shrink-0 snap-center rounded-[22px] md:w-auto">
                   <ResourceCard r={r} />
                 </div>

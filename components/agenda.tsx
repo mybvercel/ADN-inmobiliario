@@ -61,7 +61,7 @@ export function AgendaMuestra() {
       const res = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tipo: "reunion", ...datos, desafio: `Reunión pedida: ${fechaTexto}, ${hora} h (Argentina)`, origen: window.location.pathname }),
+        body: JSON.stringify({ tipo: "reunion", ...datos, turno: `${dia!.getFullYear()}-${String(dia!.getMonth() + 1).padStart(2, "0")}-${String(dia!.getDate()).padStart(2, "0")}T${hora}`, desafio: `Reunión pedida: ${fechaTexto}, ${hora} h (Argentina)`, origen: window.location.pathname }),
       });
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !json.ok) throw new Error(json.error || "No pudimos guardar el turno. Probá de nuevo.");

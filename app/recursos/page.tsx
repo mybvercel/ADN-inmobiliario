@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Logo, SiteFooter, WhatsAppFloat } from "@/components/brand";
+import { Logo, SiteFooter } from "@/components/brand";
+import { WhatsAppFloat } from "@/components/flotantes";
 import { PageHero, Pill, TwoLines, dosLineas, fit } from "@/components/page-hero";
 import { ResourceCard } from "@/components/ui";
-import { RECURSOS, TEMAS, type Tema } from "@/lib/recursos";
+import { TEMAS, type Recurso, type Tema } from "@/lib/recursos";
 import { FOTOS } from "@/lib/fotos";
+import { getRecursos } from "@/lib/contenido";
 
 export const metadata: Metadata = {
   title: "Recursos para inmobiliarias",
@@ -16,11 +18,12 @@ export const metadata: Metadata = {
 async function Biblioteca({ searchParams }: { searchParams: PageProps<"/recursos">["searchParams"] }) {
   const { tema } = await searchParams;
   const activo = TEMAS.find((t) => t === tema) as Tema | undefined;
-  const lista = activo ? RECURSOS.filter((r) => r.tema === activo) : RECURSOS;
+  const todos = await getRecursos();
+  const lista = activo ? todos.filter((r) => r.tema === activo) : todos;
   return <Grid activo={activo} lista={lista} />;
 }
 
-function Grid({ activo, lista }: { activo?: Tema; lista: typeof RECURSOS }) {
+function Grid({ activo, lista }: { activo?: Tema; lista: Recurso[] }) {
   const chip = (label: string, href: string, on: boolean) => (
     <Link
       key={label}
@@ -48,8 +51,10 @@ function Grid({ activo, lista }: { activo?: Tema; lista: typeof RECURSOS }) {
   );
 }
 
-export default function RecursosPage({ searchParams }: PageProps<"/recursos">) {
-  const destacado = RECURSOS.find((r) => r.formato === "Descargable")!;
+export default async function RecursosPage({ searchParams }: PageProps<"/recursos">) {
+  const recursos = await getRecursos();
+  const destacado = recursos.find((r) => r.formato === "Descargable" && r.descargable);
+  const cifra = destacado?.titulo.match(/(\d+)\s+([\p{L}]+)/u);
 
   return (
     <>
@@ -65,14 +70,19 @@ export default function RecursosPage({ searchParams }: PageProps<"/recursos">) {
 
       <main>
         {/* Descargable destacado, formato lead magnet */}
+        {destacado && (
         <section className="px-5 py-20 md:py-24">
           <div className="mx-auto grid max-w-5xl items-center gap-14 md:grid-cols-[0.7fr_1.3fr]">
             <div className="relative mx-auto w-48 md:w-56" aria-hidden>
               <span className="absolute -top-8 -left-10 h-32 w-32 rounded-full bg-turq" />
               <span className="absolute -right-10 -bottom-8 h-28 w-28 rounded-[32px] bg-sky" />
               <div className="relative aspect-[3/4] -rotate-3 rounded-[10px] bg-ink p-5 text-white shadow-[18px_24px_40px_-14px_rgb(11_37_64/0.5)]">
-                <p className="font-display text-[3rem] leading-none text-turq">12</p>
-                <p className="font-display mt-1 text-[1.3rem] leading-[1.05]">preguntas</p>
+                {cifra && (
+                  <>
+                    <p className="font-display text-[3rem] leading-none text-turq">{cifra[1]}</p>
+                    <p className="font-display mt-1 text-[1.3rem] leading-[1.05]">{cifra[2]}</p>
+                  </>
+                )}
                 <p className="mt-3 text-[11px] leading-snug text-mist">{destacado.titulo}</p>
                 <span className="absolute bottom-5 left-5 text-[14px]">
                   <Logo sub={false} />
@@ -100,13 +110,14 @@ export default function RecursosPage({ searchParams }: PageProps<"/recursos">) {
             </div>
           </div>
         </section>
+        )}
 
         <section id="biblioteca" className="scroll-mt-4 bg-paper px-5 py-20 md:px-8 md:py-24">
           <div className="mx-auto max-w-6xl">
           <h2 className="font-display mb-10 text-center text-[2.3rem] md:text-[3rem]">
             Toda la <span className="text-sky">biblioteca</span>.
           </h2>
-          <Suspense fallback={<Grid lista={RECURSOS} />}>
+          <Suspense fallback={<Grid lista={recursos} />}>
             <Biblioteca searchParams={searchParams} />
           </Suspense>
           </div>

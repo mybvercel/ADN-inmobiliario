@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SiteFooter, WhatsAppFloat } from "@/components/brand";
+import { SiteFooter } from "@/components/brand";
+import { WhatsAppFloat } from "@/components/flotantes";
 import { PageHero, Pill, dosLineas } from "@/components/page-hero";
+import { Logo } from "@/components/logo";
 import { TrackedLink } from "@/components/client";
 import { ResourceGate } from "@/components/forms";
 import { Dato, ResourceCard } from "@/components/ui";
-import { RECURSOS, getRecurso } from "@/lib/recursos";
+import { RECURSOS } from "@/lib/recursos";
+import { getRecursoPublicado, getRecursos } from "@/lib/contenido";
 
 // Cada recurso se prerenderiza en build; la navegación puede esperar al documento completo.
 export const instant = false;
@@ -16,16 +19,18 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps<"/recursos/[slug]">): Promise<Metadata> {
-  const r = getRecurso((await params).slug);
+  const r = await getRecursoPublicado((await params).slug);
   if (!r) return {};
   return { title: r.titulo, description: r.bajada, alternates: { canonical: `/recursos/${r.slug}` } };
 }
 
 export default async function RecursoPage({ params }: PageProps<"/recursos/[slug]">) {
-  const r = getRecurso((await params).slug);
+  const r = await getRecursoPublicado((await params).slug);
   if (!r) notFound();
   const lineas = dosLineas(r.titulo);
-  const otros = RECURSOS.filter((x) => x.slug !== r.slug).slice(0, 3);
+  // «12 preguntas para…» muestra el número en la tapa; sin número, el logo.
+  const cifra = r.titulo.match(/(\d+)\s+([\p{L}]+)/u);
+  const otros = (await getRecursos()).filter((x) => x.slug !== r.slug).slice(0, 3);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -39,7 +44,7 @@ export default async function RecursoPage({ params }: PageProps<"/recursos/[slug
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <PageHero lines={lineas} chars={Math.max(...lineas.map((l) => l.length))}>
         <div className="flex flex-wrap gap-2.5">
           <Pill>{r.tema}</Pill>
@@ -72,7 +77,7 @@ export default async function RecursoPage({ params }: PageProps<"/recursos/[slug
                 </div>
               ))}
             </div>
-            <p className="mt-10 text-[13px] text-muted">Borrador redactado para el prototipo. <Dato>revisión y firma del autor</Dato></p>
+            {!r.propio && <p className="mt-10 text-[13px] text-muted">Borrador redactado para el prototipo. <Dato>revisión y firma del autor</Dato></p>}
           </article>
 
           <aside className="md:sticky md:top-28 md:self-start">
@@ -80,12 +85,16 @@ export default async function RecursoPage({ params }: PageProps<"/recursos/[slug
               <div id="descargar" className="scroll-mt-6 overflow-hidden rounded-[24px] bg-paper">
                 <div className="flex items-center gap-5 bg-ink p-6 text-white">
                   <div aria-hidden className="relative aspect-[3/4] w-20 shrink-0 -rotate-3 rounded-[6px] border border-ink-3 bg-ink-2 p-2.5 shadow-[8px_10px_20px_-8px_rgb(0_0_0/0.6)]">
-                    <p className="font-display text-[1.6rem] leading-none text-turq">12</p>
-                    <p className="font-display text-[0.7rem] leading-tight">preguntas</p>
+                    {cifra ? (
+                      <>
+                        <p className="font-display text-[1.6rem] leading-none text-turq">{cifra[1]}</p>
+                        <p className="font-display text-[0.7rem] leading-tight break-words">{cifra[2]}</p>
+                      </>
+                    ) : <span className="text-[14px]"><Logo sub={false} /></span>}
                   </div>
                   <div>
                     <p className="font-display text-[1.2rem] leading-[1.15]">{r.descargable.nombre}</p>
-                    <p className="mt-1 text-[13px] text-turq">Gratis, te llega por mail</p>
+                    <p className="mt-1 text-[13px] text-turq">{r.enlace ? "Gratis, dejando tu mail" : "Gratis, te llega por mail"}</p>
                   </div>
                 </div>
                 <div className="p-6">
@@ -102,7 +111,7 @@ export default async function RecursoPage({ params }: PageProps<"/recursos/[slug
                       </li>
                     ))}
                   </ul>
-                  <ResourceGate slug={r.slug} nombre={r.descargable.nombre} />
+                  <ResourceGate slug={r.slug} nombre={r.descargable.nombre} enlace={r.enlace} />
                 </div>
               </div>
             ) : (

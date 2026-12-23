@@ -3,42 +3,9 @@ import type { ReactNode } from "react";
 import { SITE, msgSocio, waLink } from "@/lib/site";
 import { TrackedA, TrackedLink } from "./client";
 import { NewsletterForm } from "./forms";
-import { FaqFloat } from "./faq-float";
+import { Logo } from "./logo";
 
-/** Isotipo ADN redibujado en SVG. Reemplazar por el archivo vectorial oficial cuando ADN lo envíe. */
-export function Logo({
-  className = "",
-  sub = true,
-}: {
-  className?: string;
-  sub?: boolean;
-}) {
-  return (
-    <span
-      className={`inline-flex flex-col items-start leading-none ${className}`}
-      aria-label="ADN Inmobiliario"
-    >
-      <svg viewBox="0 0 116 40" className="h-[1.6em] w-auto" aria-hidden>
-        <path d="M0 38 14 2h8l14 36h-8L18 12 8 38Z" fill="currentColor" />
-        <path d="M12.5 38 18 24.5 23.5 38Z" fill="var(--color-sky)" />
-        <path
-          fillRule="evenodd"
-          d="M41 2h13a18 18 0 0 1 0 36H41Zm8 8v20h5a10 10 0 0 0 0-20Z"
-          fill="currentColor"
-        />
-        <path
-          d="M80 38V2h8l17 23.5V2h8v36h-8L88 14.5V38Z"
-          fill="currentColor"
-        />
-      </svg>
-      {sub && (
-        <span className="mt-[0.35em] text-[0.42em] font-semibold tracking-[0.32em]">
-          INMOBILIARIO
-        </span>
-      )}
-    </span>
-  );
-}
+export { Logo };
 
 const NAV = [
   { href: "/#metodo", label: "Método" },
@@ -156,32 +123,6 @@ export function SiteHeader() {
           </details>
         </div>
       </header>
-    </>
-  );
-}
-
-export function WhatsAppFloat() {
-  return (
-    <>
-      <FaqFloat />
-      <TrackedA
-        ubicacion="flotante"
-        href={waLink()}
-        target="_blank"
-        rel="noopener"
-        aria-label="Escribinos por WhatsApp"
-        className="globo fixed right-4 bottom-24 z-40 flex h-13 w-13 items-center justify-center rounded-full bg-[#1f8f4e] text-white shadow-[0_10px_24px_-8px_rgb(0_0_0/0.45)] transition-transform duration-200 ease-[var(--ease-out)] active:scale-95 md:bottom-6"
-      >
-        <svg
-          width="26"
-          height="26"
-          viewBox="0 0 24 24"
-          aria-hidden
-          fill="currentColor"
-        >
-          <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.7a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z" />
-        </svg>
-      </TrackedA>
     </>
   );
 }

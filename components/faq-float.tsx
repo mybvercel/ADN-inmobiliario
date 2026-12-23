@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FAQ, waLink } from "@/lib/site";
+import { waLink } from "@/lib/site";
 import { FaqList } from "./ui";
 
 /**
  * Globo flotante de preguntas frecuentes, arriba del de WhatsApp.
  * El panel queda siempre en la página (oculto) para que las respuestas sigan siendo indexables.
  */
-export function FaqFloat() {
+export function FaqFloat({ items }: { items: { q: string; a: string; dato?: string }[] }) {
   const [open, setOpen] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const boton = useRef<HTMLButtonElement>(null);
@@ -53,7 +53,7 @@ export function FaqFloat() {
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6">
-          <FaqList items={FAQ} />
+          <FaqList items={items} />
         </div>
         <a href={waLink()} target="_blank" rel="noopener" className="border-t border-line px-6 py-4 text-[14px] font-semibold transition-colors hover:bg-paper">
           ¿No está tu pregunta? <span className="text-sky-deep underline underline-offset-4">Escribinos por WhatsApp</span>

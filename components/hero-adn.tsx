@@ -15,7 +15,7 @@ type Letra = { ch: string; s: 0 | 1; x: number; giro: number; ox: number; oy: nu
  * Hero: un montón de letras sueltas se ordena y forma una doble hélice.
  * Una cadena dice «tu inmobiliaria»; la otra, las etapas de su trabajo.
  */
-export function HeroAdn({ titulo, socios }: { titulo: ReactNode; socios: ReactNode }) {
+export function HeroAdn({ titulo, socios, botones }: { titulo: ReactNode; socios: ReactNode; botones: [string, string] }) {
   const seccion = useRef<HTMLElement>(null);
   const lienzo = useRef<HTMLCanvasElement>(null);
   const hueco = useRef<HTMLDivElement>(null);
@@ -261,10 +261,10 @@ export function HeroAdn({ titulo, socios }: { titulo: ReactNode; socios: ReactNo
       <div className="relative z-10 mx-auto flex w-full max-w-[420px] flex-col items-center gap-3 px-5 pb-6 md:max-w-6xl md:px-8 md:pb-9">
         <div className="grid w-full gap-3 md:w-[340px]">
           <Link href="/diagnostico" onClick={() => track("cta_click", { ubicacion: "hero" })} className="btn btn-primary min-h-[58px] w-full justify-center px-9 text-[17px]">
-            Quiero mi diagnóstico <span className="arrow" aria-hidden>⟶</span>
+            {botones[0]} <span className="arrow" aria-hidden>⟶</span>
           </Link>
           <Link href="/#agendar" onClick={() => track("cta_click", { ubicacion: "hero_agendar" })} className="btn btn-sky min-h-[58px] w-full justify-center px-9 text-[17px]">
-            Agendar reunión
+            {botones[1]}
           </Link>
         </div>
         <div className="mt-1 lg:absolute lg:bottom-11 lg:left-8 lg:mt-0">{socios}</div>

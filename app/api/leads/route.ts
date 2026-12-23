@@ -30,7 +30,10 @@ export async function POST(req: Request) {
 
   const puntaje = typeof body.puntaje === "number" && Number.isFinite(body.puntaje) ? Math.round(body.puntaje) : undefined;
 
-  const id = guardarLead({
+  const turno = txt(body.turno, 16);
+  let id: number;
+  try {
+    id = await guardarLead({
     tipo,
     email: email ?? "",
     nombre: txt(body.nombre, 120),
@@ -43,7 +46,12 @@ export async function POST(req: Request) {
     recurso: txt(body.recurso, 120),
     origen: txt(body.origen, 200),
     puntaje,
-  });
+    turno: turno && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(turno) ? turno : undefined,
+    });
+  } catch (e) {
+    console.error("[leads]", (e as Error).message);
+    return Response.json({ ok: false, error: "No pudimos guardar tus datos. Escribinos por WhatsApp." }, { status: 500 });
+  }
 
   // Próximo paso real: enviar el recurso por email (Resend/Brevo) y avisar al equipo.
   return Response.json({ ok: true, id });

@@ -3,6 +3,8 @@ import { Montserrat } from "next/font/google";
 import "./globals.css";
 import { SITE } from "@/lib/site";
 import { RevealObserver } from "@/components/client";
+import { Medidor } from "@/components/medidor";
+import { Suspense } from "react";
 
 const montserrat = Montserrat({ variable: "--font-montserrat", subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], display: "swap" });
 
@@ -31,7 +33,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="es-AR" className={`${montserrat.variable} antialiased`}>
       <body className="min-h-dvh">
         {children}
-        <RevealObserver />
+        <Suspense fallback={null}>
+          <RevealObserver />
+          <Medidor />
+        </Suspense>
       </body>
     </html>
   );

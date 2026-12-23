@@ -17,6 +17,10 @@ export type Recurso = {
   autor: string;
   cuerpo: Bloque[];
   descargable?: { nombre: string; que_incluye: string[] };
+  /** Enlace al archivo (Drive, Dropbox…). Si está, se puede bajar apenas se deja el email. */
+  enlace?: string;
+  /** Creado o editado desde el panel. */
+  propio?: boolean;
 };
 
 export const TEMAS: Tema[] = ["Captación", "Equipos", "Procesos", "Liderazgo", "Experiencia del cliente"];
