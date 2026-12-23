@@ -13,19 +13,7 @@ import { RECURSOS } from "@/lib/recursos";
 import { foto } from "@/lib/fotos";
 import { HERO, PILARES } from "@/lib/propuestas";
 import { ResourceCard } from "@/components/ui";
-import { Sello, TwoLines, fit } from "@/components/page-hero";
-
-/** Mosaico del hero: fila de fotos arriba y una columna a cada lado del título (grilla de 12 × 5). */
-const MOSAICO: { id: string; area: string; clip?: string }[] = [
-  { id: "1573164574511-73c773193279", area: "1 / 1 / 3 / 4", clip: "polygon(18% 0,100% 0,100% 100%,0 100%,0 26%)" },
-  { id: "1758691736979-ff263c04b3d1", area: "1 / 4 / 3 / 7" },
-  { id: "1557804506-669a67965ba0", area: "1 / 7 / 3 / 10" },
-  { id: "1541746972996-4e0b0f43e02a", area: "1 / 10 / 3 / 13", clip: "polygon(0 0,82% 0,100% 26%,100% 100%,0 100%)" },
-  { id: "1568992688065-536aad8a12f6", area: "3 / 1 / 6 / 3", clip: "polygon(0 0,100% 0,100% 100%,30% 100%,0 84%)" },
-  { id: "1551135049-8a33b5883817", area: "3 / 11 / 6 / 13", clip: "polygon(0 0,100% 0,100% 84%,70% 100%,0 100%)" },
-]
-
-
+import { TwoLines, fit } from "@/components/page-hero";
 
 /** Testimonios de DEMOSTRACIÓN (ficticios). Reemplazar por textos reales de clientes, con su permiso, antes de publicar. */
 const TESTIMONIOS: { texto: string; nombre: string; oficina: string; iniciales: string }[] = [
@@ -74,55 +62,35 @@ export default function Home() {
       <SiteHeader />
 
       <main id="contenido" className="overflow-x-clip">
-        {/* ---------------- HERO: título y botones al centro, enmarcados por un mosaico de fotos pegadas ---------------- */}
-        <section className="hero-centro bg-paper">
-          {/* Compu: mosaico en U que enmarca título y botones */}
-          <div className="relative mx-auto hidden h-[calc(100svh-120px)] max-h-[820px] min-h-[540px] max-w-[1440px] grid-cols-12 grid-rows-5 gap-2.5 px-8 py-6 min-[1180px]:grid">
-            {MOSAICO.map((m, i) => (
-              <img
-                key={m.id}
-                src={foto(m.id, 700)}
-                alt=""
-                aria-hidden
-                className="hero-foto foto-color h-full min-h-0 w-full object-cover grayscale"
-                style={{ gridArea: m.area, clipPath: m.clip, animationDelay: `${80 + i * 70}ms` }}
-              />
-            ))}
-            <div className="z-10 flex flex-col items-center justify-start pt-3 text-center" style={{ gridArea: "3 / 3 / 6 / 11" }}>
-              <TwoLines as="h1" lines={["Ordenamos tu inmobiliaria", <span key="b">para que crezca <A>con método.</A></span>]} className="hero-mosaico-titulo hero-entra leading-[1.05] tracking-[-0.035em]" />
-              <div className="hero-entra-botones mt-9 flex items-center justify-center gap-3">
-              <TrackedLink href="/diagnostico" ubicacion="hero" className="btn btn-primary min-h-[52px] px-6 text-[15px] whitespace-nowrap">
-                {HERO.cta} <span className="arrow" aria-hidden>⟶</span>
-              </TrackedLink>
-              <TrackedLink href="/#agendar" ubicacion="hero_agendar" className="btn min-h-[52px] border-2 border-ink px-6 text-[15px] whitespace-nowrap text-ink transition-colors duration-200 hover:bg-ink hover:text-white">
-                Agendar reunión
-              </TrackedLink>
-              </div>
-            </div>
-            {/* Sello en la unión de las fotos de la derecha */}
-            <span className="hero-foto pointer-events-none z-20 flex items-center justify-center" style={{ gridArea: "2 / 10 / 4 / 12", animationDelay: "700ms" }} aria-hidden>
-              <Sello className="h-[84px] w-[84px] shrink-0 ring-[8px] ring-paper" />
-            </span>
-          </div>
+        {/* ---------------- HERO: video de fondo (oficinas y equipos trabajando) en gris, con degradé celeste flotante ---------------- */}
+        <section className="hero-video on-ink relative flex h-[85svh] min-h-[560px] items-center overflow-hidden bg-ink text-white md:h-[calc(100svh-120px)] md:max-h-[820px]">
+          <video
+            className="absolute inset-0 h-full w-full object-cover grayscale contrast-[1.05]"
+            autoPlay
+            muted
+            loop
+            playsInline
+            poster="/video/hero-poster.jpg"
+            aria-hidden
+          >
+            <source src="/video/hero-loop.mp4" type="video/mp4" />
+          </video>
+          {/* Oscurecido neutro (sin tinte de color) para que el título y los botones se lean bien */}
+          <span aria-hidden className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/35 to-black/75" />
+          {/* Degradé celeste flotante, detrás del título */}
+          <span aria-hidden className="hero-blob hero-blob-a absolute" />
+          <span aria-hidden className="hero-blob hero-blob-b absolute" />
+          <span aria-hidden className="hero-blob hero-blob-c absolute" />
 
-          {/* Celular y tablet: título, botones y una tira de fotos pegadas */}
-          <div className="mx-auto flex max-w-3xl flex-col items-center px-5 py-14 text-center min-[1180px]:hidden">
-            <TwoLines as="h1" lines={["Ordenamos tu inmobiliaria", <span key="b">para que crezca <A>con método.</A></span>]} className="hero-entra leading-[1.05] tracking-[-0.035em]" style={fit({ chars: 26, max: "4rem" })} />
+          <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-col items-center px-5 text-center md:px-8">
+            <TwoLines as="h1" lines={["Ordenamos tu inmobiliaria", <span key="b">para que crezca <span className="text-turq">con método.</span></span>]} className="hero-entra leading-[1.05] tracking-[-0.035em]" style={fit({ chars: 26, pad: 64, max: "4.4rem" })} />
             <div className="hero-entra-botones mt-9 flex flex-wrap items-center justify-center gap-3">
               <TrackedLink href="/diagnostico" ubicacion="hero" className="btn btn-primary min-h-[54px] px-7 text-[15px]">
                 {HERO.cta} <span className="arrow" aria-hidden>⟶</span>
               </TrackedLink>
-              <TrackedLink href="/#agendar" ubicacion="hero_agendar" className="btn min-h-[54px] border-2 border-ink px-7 text-[15px] text-ink transition-colors duration-200 hover:bg-ink hover:text-white">
+              <TrackedLink href="/#agendar" ubicacion="hero_agendar" className="btn btn-ghost min-h-[54px] px-7 text-[15px] text-white">
                 Agendar reunión
               </TrackedLink>
-            </div>
-            <div aria-hidden className="hero-entra-botones relative mt-10 grid w-full grid-cols-[1fr_1.3fr_1fr] gap-2">
-              {MOSAICO.slice(0, 3).map((m, i) => (
-                <img key={m.id} src={foto(m.id, 500)} alt="" className="h-40 w-full object-cover grayscale md:h-56" style={{ clipPath: i === 0 ? "polygon(18% 0,100% 0,100% 100%,0 100%,0 18%)" : i === 2 ? "polygon(0 0,82% 0,100% 18%,100% 100%,0 100%)" : undefined }} />
-              ))}
-              <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-                <Sello className="h-20 w-20 ring-[7px] ring-paper" />
-              </span>
             </div>
           </div>
         </section>
