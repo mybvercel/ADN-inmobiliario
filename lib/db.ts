@@ -12,8 +12,11 @@ import type { DatabaseSync } from "node:sqlite";
 export type Valor = string | number | null;
 export type Modo = "nube" | "local" | "temporal";
 
+/** La integración de Vercel puede anteponer un prefijo al nombre (STORAGE_TURSO_DATABASE_URL, por ejemplo). */
+const variable = (nombre: string) => process.env[nombre] || Object.entries(process.env).find(([k, v]) => k.endsWith(`_${nombre}`) && v)?.[1];
+
 export function modoBase(): Modo {
-  if (process.env.TURSO_DATABASE_URL) return "nube";
+  if (variable("TURSO_DATABASE_URL")) return "nube";
   return process.env.VERCEL ? "temporal" : "local";
 }
 
@@ -59,10 +62,10 @@ type Resultado = { filas: Record<string, Valor>[]; id: number };
 
 /* ---------------- Modo nube: API HTTP de Turso, sin dependencias ---------------- */
 async function enNube(sql: string, args: Valor[]): Promise<Resultado> {
-  const base = process.env.TURSO_DATABASE_URL!.replace(/^libsql:/, "https:").replace(/\/$/, "");
+  const base = variable("TURSO_DATABASE_URL")!.replace(/^libsql:/, "https:").replace(/\/$/, "");
   const res = await fetch(`${base}/v2/pipeline`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${process.env.TURSO_AUTH_TOKEN ?? ""}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${variable("TURSO_AUTH_TOKEN") ?? ""}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       requests: [
         {

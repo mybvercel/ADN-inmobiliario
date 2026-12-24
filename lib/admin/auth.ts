@@ -3,6 +3,7 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { modoBase } from "@/lib/db";
 
 export const COOKIE = "adn_admin";
 const DIAS = 14;
@@ -31,8 +32,14 @@ export async function abrirSesion() {
   });
 }
 
-/** Demo: el panel se abre sin clave. Con PANEL_CON_CLAVE=1 (y ADMIN_KEY) vuelve a pedirla. */
-export const panelAbierto = () => process.env.PANEL_CON_CLAVE !== "1";
+/**
+ * Sin base en la nube (demo) el panel se abre sin clave. Con la base conectada los contactos son de gente real
+ * y pide ADMIN_KEY. PANEL_CON_CLAVE manda sobre eso: 1 pide clave siempre, 0 lo deja abierto.
+ */
+export const panelAbierto = () => {
+  const p = process.env.PANEL_CON_CLAVE;
+  return p === "0" || (p !== "1" && modoBase() !== "nube");
+};
 
 /** Va al principio de cada página, acción y ruta del panel: el layout solo no alcanza para proteger los datos. */
 export async function exigirAdmin() {
