@@ -127,7 +127,11 @@ export async function guardarRecurso(slugActual: string | null, _: Aviso, fd: Fo
 
   const slug = slugActual ?? aSlug(titulo);
   if (!slug) return falla("El título tiene que tener letras o números.");
-  if (!slugActual && (RECURSOS.some((r) => r.slug === slug) || (await leer("SELECT slug FROM recursos WHERE slug = ?", [slug])).length)) return falla("Ya hay un recurso con ese título. Cambialo un poco.");
+  if (!slugActual) {
+    const [ya] = await leer<{ estado: string }>("SELECT estado FROM recursos WHERE slug = ?", [slug]);
+    // Uno eliminado deja libre su título.
+    if (ya ? ya.estado !== "eliminado" : RECURSOS.some((r) => r.slug === slug)) return falla("Ya hay un recurso con ese título. Cambialo un poco.");
+  }
 
   const datos: Recurso = {
     slug, titulo, bajada, tema, formato: descargable ? "Descargable" : "Artículo", autor: v("autor", 60) || "Equipo ADN",
@@ -144,9 +148,24 @@ export async function guardarRecurso(slugActual: string | null, _: Aviso, fd: Fo
   return listo(estado === "publicado" ? "Publicado en la web" : "Guardado como borrador");
 }
 
+/** Los que vinieron con la web están en el código: en vez de borrarlos se anotan como eliminados. */
 export async function borrarRecurso(slug: string) {
   await exigirAdmin();
-  await escribir("DELETE FROM recursos WHERE slug = ?", [String(slug)]);
+  const original = RECURSOS.find((r) => r.slug === slug);
+  if (original) {
+    await escribir(
+      "INSERT INTO recursos (slug, estado, datos) VALUES (?, 'eliminado', ?) ON CONFLICT(slug) DO UPDATE SET estado = 'eliminado', actualizado = datetime('now')",
+      [original.slug, JSON.stringify(original)],
+    );
+  } else await escribir("DELETE FROM recursos WHERE slug = ?", [String(slug)]);
+  refrescarRecursos();
+  redirect("/admin/recursos");
+}
+
+/** Vuelve un recurso de la web a su texto original (y lo trae de vuelta si estaba eliminado). */
+export async function restaurarRecurso(slug: string) {
+  await exigirAdmin();
+  if (RECURSOS.some((r) => r.slug === slug)) await escribir("DELETE FROM recursos WHERE slug = ?", [slug]);
   refrescarRecursos();
   redirect("/admin/recursos");
 }

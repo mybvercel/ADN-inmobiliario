@@ -1,18 +1,18 @@
 "use client";
 
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
-import { borrarRecurso, guardarRecurso } from "@/app/admin/acciones";
+import { guardarRecurso, restaurarRecurso } from "@/app/admin/acciones";
 import { textoABloques } from "@/lib/admin/formato";
 import { TEMAS } from "@/lib/recursos";
 import { EQUIPO } from "@/lib/site";
-import { Panel, boton, botonFuerte, botonSuave, campo } from "./ui";
+import { BorrarRecurso } from "./borrar-recurso";
+import { Panel, botonFuerte, botonSuave, campo } from "./ui";
 
 type Datos = { titulo: string; bajada: string; tema: string; formato: string; autor: string; cuerpo: string; incluye: string; enlace: string };
 
 export function EditorRecurso({ slug, publicado, propio, original, recien, inicial }: { slug: string | null; publicado: boolean; propio: boolean; original: boolean; recien: boolean; inicial: Datos }) {
   const [d, setD] = useState(inicial);
   const [r, guardar, espera] = useActionState(guardarRecurso.bind(null, slug), null);
-  const [borrar, setBorrar] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null);
   const poner = (k: keyof Datos) => (e: { target: { value: string } }) => setD((v) => ({ ...v, [k]: e.target.value }));
   const bloques = useMemo(() => textoABloques(d.cuerpo), [d.cuerpo]);
@@ -100,17 +100,12 @@ export function EditorRecurso({ slug, publicado, propio, original, recien, inici
             </div>
           </article>
         </Panel>
-        {slug && propio && (
+        {slug && (
           <Panel>
-            {borrar ? (
-              <>
-                <p className="text-[14px]">{original ? "¿Descartar tus cambios y volver al texto original?" : "¿Borrar este recurso?"} No se puede recuperar.</p>
-                <div className="mt-3 flex gap-2">
-                  <form action={borrarRecurso.bind(null, slug)}><button className={`${boton} bg-flag text-white`}>{original ? "Sí, volver al original" : "Sí, borrar"}</button></form>
-                  <button type="button" onClick={() => setBorrar(false)} className={botonSuave}>Cancelar</button>
-                </div>
-              </>
-            ) : <button type="button" onClick={() => setBorrar(true)} className="text-[14px] font-semibold text-flag hover:underline">{original ? "Volver al texto original" : "Borrar recurso"}</button>}
+            <div className="flex flex-wrap items-center gap-2">
+              {original && propio && <form action={restaurarRecurso.bind(null, slug)}><button className={botonSuave}>Volver al texto original</button></form>}
+              <BorrarRecurso slug={slug} original={original} />
+            </div>
           </Panel>
         )}
       </div>

@@ -274,23 +274,25 @@ export default async function Home() {
         </section>
 
         {/* ---------------- RECURSOS ---------------- */}
-        <section className="px-5 py-16 md:px-8 md:py-28">
-          <div className="mx-auto max-w-6xl">
-            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-              <H2>Para usar mañana en tu oficina</H2>
-              <Link href="/recursos" className="link-u text-[15px] font-semibold">
-                Ver todos los recursos ⟶
-              </Link>
+        {destacados.length > 0 && (
+          <section className="px-5 py-16 md:px-8 md:py-28">
+            <div className="mx-auto max-w-6xl">
+              <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+                <H2>Para usar mañana en tu oficina</H2>
+                <Link href="/recursos" className="link-u text-[15px] font-semibold">
+                  Ver todos los recursos ⟶
+                </Link>
+              </div>
+              <div className="-mx-5 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:mt-12 md:grid md:grid-cols-2 md:gap-5 lg:grid-cols-[1.35fr_1fr_1fr] md:overflow-visible md:px-0 md:pb-0">
+                {destacados.map((r) => (
+                  <div key={r.slug} className="w-[84%] shrink-0 snap-center rounded-[22px] md:w-auto">
+                    <ResourceCard r={r} />
+                  </div>
+                ))}
+              </div>
             </div>
-            <div className="-mx-5 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:mt-12 md:grid md:grid-cols-2 md:gap-5 lg:grid-cols-[1.35fr_1fr_1fr] md:overflow-visible md:px-0 md:pb-0">
-              {destacados.map((r) => (
-                <div key={r.slug} className="w-[84%] shrink-0 snap-center rounded-[22px] md:w-auto">
-                  <ResourceCard r={r} />
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+          </section>
+        )}
       </main>
 
       <SiteFooter />

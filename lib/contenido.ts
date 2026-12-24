@@ -27,7 +27,7 @@ export async function getFaq() {
   return FAQ.map((f, i) => ({ q: t[`faq.${i}.q`], a: t[`faq.${i}.a`], dato: t[`faq.${i}.a`] === f.a ? f.dato : undefined }));
 }
 
-export type FilaRecurso = { slug: string; estado: "publicado" | "borrador"; datos: string; creado: string; actualizado: string };
+export type FilaRecurso = { slug: string; estado: "publicado" | "borrador" | "eliminado"; datos: string; creado: string; actualizado: string };
 
 /** Los del panel van primero, del más nuevo al más viejo; si comparten dirección con uno original, lo reemplazan. */
 export async function getRecursos(): Promise<Recurso[]> {

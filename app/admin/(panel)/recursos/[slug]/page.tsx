@@ -18,7 +18,7 @@ export default async function Editar({ params, searchParams }: PageProps<"/admin
   const [f] = nuevo ? [] : await leer<FilaRecurso>("SELECT * FROM recursos WHERE slug = ?", [slug]);
   const original = nuevo ? undefined : getRecurso(slug);
   const r: Recurso | undefined = f ? (JSON.parse(f.datos) as Recurso) : original;
-  if (!nuevo && !r) notFound();
+  if (!nuevo && (!r || f?.estado === "eliminado")) notFound();
   return (
     <>
       <Link href="/admin/recursos" className="mb-3 inline-block text-[14px] font-semibold text-sky-deep hover:underline">← Recursos</Link>
